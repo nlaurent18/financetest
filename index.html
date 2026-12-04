@@ -442,6 +442,14 @@ h2 .e,h1 .e,h3 .e{font-style:normal;margin-right:6px;font-family:'Apple Color Em
 .steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5}
 .steps li::before{counter-increment:s;content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--rose);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.demo-band{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#FFF6DE,#FDE7EF);border:1.5px solid #F3D7A0;border-radius:14px;padding:8px 10px;font-size:13px;color:#7A5A10}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:20px;border:1.5px solid var(--line2);background:#fff;cursor:pointer;color:inherit;font:inherit}
+.choice:hover{border-color:var(--rose);background:var(--rose-soft)}
+.choice:focus-visible{outline:3px solid #F3A3C3}
+.choice .ce{font-size:30px;width:52px;height:52px;border-radius:16px;background:var(--rose-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.choice b{display:block;font-size:15.5px}
+.choice span.t{font-size:13px;color:var(--soft);line-height:1.45}
+.choice.pri{border-color:var(--rose);box-shadow:0 0 0 3px rgba(217,79,134,.12)}
 .hello{background:linear-gradient(135deg,#FDE7EF,#F0EAFB);border:1.5px solid var(--line2)}
 .dark .legend2 button{border-color:rgba(255,255,255,.14)}
 .dark .legend2 button:hover{background:rgba(255,255,255,.1)}
@@ -2146,6 +2154,7 @@ const Store = {
     }
   },
   schedule() {
+    if (U.demo) return; /* mode exemple : vos vraies données ne sont jamais touchées */
     this.saveLocal();
     if (!this.db || U.readOnly) return;
     clearTimeout(this.timer);
@@ -2535,21 +2544,21 @@ const LEXIQUE = [
 
 /* ---------- visite guidée (première utilisation) ---------- */
 const TOUR = [
-  { tab: 'accueil', e: '🌸', t: 'Bienvenue sur lrtfinance !', p: 'Voici une visite en 8 étapes avec un foyer d’exemple. Rien n’est réel : vous pourrez tout effacer ensuite.', li: ['En haut : le patrimoine net du foyer.', 'Les puces « Tout le foyer · prénom » montrent tout au nom d’une seule personne.', 'Le camembert « Où est mon argent ? » : touchez une part pour y aller.'] },
+  { tab: 'accueil', e: '🌸', t: 'Bienvenue sur lrtfinance !', p: 'Voici une visite en 8 étapes de chaque écran.', li: ['En haut : le patrimoine net du foyer.', 'Les puces « Tout le foyer · prénom » montrent tout au nom d’une seule personne.', 'Le camembert « Où est mon argent ? » : touchez une part pour y aller.'] },
   { tab: 'actifs', e: '📈', t: 'Vos comptes et placements', p: 'Livrets, assurance vie, PEA, crypto… rangés par familles.', li: ['« + Compte » pour en ajouter un.', 'Dans un PEA ou une assurance vie, ajoutez vos lignes (ETF, actions) avec leur ISIN.', '« Mettre à jour les cours » : tous les cours sur un seul écran.'] },
   { tab: 'immo', e: '🏡', t: 'Vos biens immobiliers', p: 'Chaque bien a sa carte : valeur, cash-flow, rentabilité et crédit déjà remboursé.', li: ['Vert = le loyer paie tout, rouge = vous complétez.', 'Touchez une carte pour le détail du crédit et des travaux.'] },
   { tab: 'budget', e: '💰', t: 'Le budget du mois', p: 'Trois onglets : 📊 Mon mois, 🧾 Journal et 💸 Virements.', li: ['Le camembert montre où part l’argent.', 'Touchez une enveloppe pour voir toutes ses dépenses.', 'Le bouton rose « Dépense » (en bas à droite) : une dépense en 3 gestes.'] },
   { tab: 'foyer', e: '🤝', t: 'Les virements du foyer', p: 'Chaque mois, la liste des virements à faire se recrée toute seule à partir de vos crédits et charges.', li: ['« Notre règle de partage » : par exemple 30 % / 70 %.', 'Chacun touche sa ligne quand son virement est parti ✅.', 'Au début du mois, l’appli vous demande : « avez-vous fait vos virements ? »'] },
   { tab: 'analyse', e: '🧭', t: 'L’analyse', p: 'Un score de santé du patrimoine et des pistes concrètes.', li: ['« Ma diversification » : familles, pays et secteurs de vos actions.', 'Chaque piste a un bouton « Voir » qui mène au bon endroit.'] },
   { tab: 'futur', e: '🚀', t: 'Le futur', p: 'Combien vous aurez dans 10 ou 20 ans, et en euros d’aujourd’hui.', li: ['Vos objectifs (voyage, apport, études) avec la somme à mettre de côté chaque mois.'] },
-  { tab: 'reglages', e: '💾', t: 'Vos données, chez vous', p: 'Tout reste sur votre téléphone : rien n’est envoyé sur internet.', li: ['« Exporter » de temps en temps : c’est votre sauvegarde.', 'Prête ? « Tout effacer » puis ajoutez vos vrais comptes. Le guide est toujours ici, dans Réglages.'] }
+  { tab: 'reglages', e: '💾', t: 'Vos données, chez vous', p: 'Tout reste sur votre téléphone : rien n’est envoyé sur internet.', li: ['« Exporter » de temps en temps : c’est votre sauvegarde.', 'Le guide et la visite sont toujours ici, dans Réglages.'] }
 ];
 function tourView() {
   const i = U.tour, st = TOUR[i];
   if (!st) return '';
   return '<div class="tour-veil" aria-hidden="true"></div><div class="tour" role="dialog" aria-modal="false" aria-labelledby="tour-t"><div class="tour-card">' +
     '<div class="row"><span class="te" aria-hidden="true">' + st.e + '</span><span class="dots" aria-label="Étape ' + (i + 1) + ' sur ' + TOUR.length + '">' + TOUR.map((x, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</span></div>' +
-    '<h3 id="tour-t">' + esc(st.t) + '</h3><p>' + esc(st.p) + '</p>' + (st.li ? '<ul>' + st.li.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    '<h3 id="tour-t">' + esc(st.t) + '</h3><p>' + esc(st.p) + (i === 0 ? (U.demo ? ' Vous êtes dans l’exemple : rien n’est réel, et vos vraies données ne sont pas touchées.' : ' Ce sont vos propres chiffres.') : '') + (i === TOUR.length - 1 && U.demo ? ' Pour finir, touchez « Quitter l’exemple » en haut.' : '') + '</p>' + (st.li ? '<ul>' + st.li.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     '<div class="row"><button type="button" class="btn small ghost" data-action="tour-end">Passer</button><span style="display:flex;gap:6px">' + (i > 0 ? '<button type="button" class="btn small ghost" data-action="tour-go" data-v="' + (i - 1) + '">' + icon('left') + '</button>' : '') +
     '<button type="button" class="btn small" data-action="' + (i < TOUR.length - 1 ? 'tour-go' : 'tour-end') + '" data-v="' + (i + 1) + '">' + (i < TOUR.length - 1 ? 'Suivant ' + icon('right') : 'C’est parti ! 🎉') + '</button></span></div></div></div>';
 }
@@ -2571,6 +2580,7 @@ function render() {
   const root = $('#app');
   if (!root) return;
   if (!S.setupDone) { root.className = 'app'; root.innerHTML = welcomeView(); return; }
+  if (!U.demo && !S.settings.v5Seen) { root.className = 'app'; root.innerHTML = welcomeBackView(); return; }
   root.className = 'app' + (S.settings.hide ? ' hide-amounts' : '');
   let body;
   try { body = tabView(); } catch (e) { console.error(e); body = '<div class="alert">Oups, cet écran a rencontré un problème. Vos données sont intactes. <button class="btn small ghost" data-action="tab" data-tab="accueil">Revenir à l’accueil</button></div>'; }
@@ -2599,7 +2609,8 @@ function topView() {
   return '<header class="top"><div class="top-row"><div class="stack" style="gap:0">' + '<div class="logo"><span class="lm" aria-hidden="true">lrt</span><b>lrt<span>finance</span></b></div>' + '<span class="sync" id="sync" aria-live="polite"></span></div>' +
     '<div class="icons"><button type="button" class="ibtn" data-action="toggle-hide" aria-label="' + (S.settings.hide ? 'Afficher les montants' : 'Masquer les montants') + '">' + icon(S.settings.hide ? 'eyeoff' : 'eye') + '</button>' +
     '<button type="button" class="ibtn" data-action="tab" data-tab="reglages" aria-label="Réglages et sauvegarde">' + icon('menu') + '</button></div></div>' +
-    '<div class="chips" role="group" aria-label="Voir le patrimoine de">' + chips + '</div></header>';
+    '<div class="chips" role="group" aria-label="Voir le patrimoine de">' + chips + '</div>' +
+    (U.demo ? '<div class="demo-band" role="status"><span>🎭 <b>Mode exemple</b> · rien n’est enregistré' + (U.hadData ? ', vos vraies données sont intactes' : '') + '</span><button type="button" class="btn small" data-action="demo-quit">Quitter l’exemple</button></div>' : '') + '</header>';
 }
 
 function navView() {
@@ -2643,6 +2654,33 @@ function welcomeView() {
     '<button type="button" class="btn ghost full" data-action="start-empty">Commencer avec mes vrais chiffres</button>' +
     '<span class="help muted small">L’exemple contient des montants fictifs, avec une visite guidée de 2 minutes. Vous pourrez tout effacer ensuite dans Réglages.</span></form>' +
     '<section class="card hello"><h2><span class="e">✨</span>Comment ça marche ?</h2><ol class="steps"><li><span>Vous notez vos comptes, vos biens et vos charges <b>une seule fois</b>.</span></li><li><span>Chaque mois, le budget et les <b>virements de chacun</b> (ex. 30 % / 70 %) se préparent tout seuls.</span></li><li><span>L’analyse vous dit si votre argent est <b>bien réparti</b> : familles, pays, secteurs.</span></li></ol><span class="muted small">🔒 Vos données restent sur votre téléphone. Rien n’est envoyé sur internet.</span></section></div>';
+}
+
+/* ---------------- Retour : choisir comment repartir ---------------- */
+function welcomeBackView() {
+  const me = (S.people[0] || {}).name;
+  const n = S.accounts.length + S.properties.length;
+  const choice = (act, e, t, d, main) => '<button type="button" class="choice' + (main ? ' pri' : '') + '" data-action="' + act + '"><span class="ce" aria-hidden="true">' + e + '</span><span style="flex:1;min-width:0"><b>' + t + '</b><span class="t">' + d + '</span></span>' + icon('right') + '</button>';
+  return '<div class="welcome"><div class="logo" style="font-size:34px"><span class="lm" aria-hidden="true" style="width:46px;height:46px;font-size:16px;border-radius:15px">lrt</span><b>lrt<span>finance</span></b></div>' +
+    '<h1>' + (me ? 'Bon retour, ' + esc(me) + ' 🌸' : 'Bon retour 🌸') + '</h1>' +
+    '<p class="muted" style="font-size:15px;line-height:1.6;margin:0">Bloom devient <b>lrtfinance</b>. ' + (n ? 'Vos données sont bien là (' + n + ' compte(s) et bien(s)).' : 'Vos réglages sont bien là.') + ' Comment voulez-vous commencer ?</p>' +
+    choice('wb-keep', '✨', 'Continuer avec mes données', 'Tout est conservé. Je découvre les nouveautés par moi-même.', true) +
+    choice('wb-tour', '🎓', 'Continuer avec la visite guidée', 'Mes données sont conservées, et une visite de 8 étapes explique chaque écran.') +
+    choice('wb-demo', '🎭', 'Essayer avec l’exemple', 'Un foyer fictif pour tout tester. Rien n’est enregistré : mes vraies données ne bougent pas.') +
+    choice('wb-fresh', '🌱', 'Repartir de zéro', 'J’efface tout pour créer un nouveau patrimoine (une sauvegarde est proposée avant).') +
+    '<section class="card hello"><h2><span class="e">🆕</span>Les nouveautés</h2><ul style="margin:0;padding-left:18px;line-height:1.7;font-size:14px;color:var(--muted)">' +
+    '<li>🏡 Une carte par bien : cash-flow, rentabilité, crédit remboursé.</li><li>💰 Budget en 3 onglets : Mon mois, Journal, Virements.</li><li>🤝 Votre règle de partage (ex. 30 % / 70 %), chacun coche son virement chaque mois.</li><li>🧭 L’analyse de diversification : familles, pays, secteurs.</li></ul></section></div>';
+}
+function namesFromState() {
+  const kid = S.people.find((p) => p.role === 'Enfant') || {};
+  const ad = adults();
+  return { f: (ad[0] || {}).name, m: (ad[1] || {}).name, c: kid.name, cy: kid.birthYear };
+}
+function enterDemo(names) {
+  U.hadData = !!S.setupDone;
+  U.demo = true; U.person = 'all'; U.month = nowKey();
+  S = demoState(names);
+  tourGo(0);
 }
 
 /* ---------------- Accueil ---------------- */
@@ -3483,7 +3521,7 @@ function reglagesView() {
     '<section class="card"><h2>Affichage</h2><label class="check"><input type="checkbox" data-change="hide"' + (S.settings.hide ? ' checked' : '') + '> Mode discret (montants floutés)</label><button class="btn ghost" data-action="tab-reorder">' + icon('repeat') + ' Ranger mes comptes (glisser-déposer)</button></section>' +
     '<section class="card"><h2>Cours de bourse</h2><p class="muted" style="margin:0;line-height:1.5">Pour votre sécurité, la page ne peut pas se connecter elle-même aux sites de bourse. ' + (Store.db ? 'Deux façons simples de tenir les cours à jour : les saisir tous sur un seul écran (« Mettre à jour les cours »), ou demander à Claude, dans la conversation où lrtfinance a été créé, de « mettre à jour les cours de lrtfinance » : il les cherche à partir des codes ISIN et les enregistre pour vous.' : 'Saisissez-les tous sur un seul écran avec « Mettre à jour les cours » : un lien ouvre la cotation de chaque ligne.') + '</p></section>' +
     '<section class="card"><h2>Petit lexique</h2>' + LEXIQUE.map((t) => '<details><summary style="padding:10px 0;font-weight:600;cursor:pointer;border-top:1px solid var(--line)">' + esc(t[0]) + '</summary><p class="muted" style="margin:0 0 10px;line-height:1.5">' + esc(t[1]) + '</p></details>').join('') + '</section>' +
-    '<section class="card"><h2>Données</h2><div class="grid2"><button class="btn ghost" data-action="load-demo">Recharger l’exemple</button><button class="btn danger" data-action="reset">Tout effacer</button></div>' +
+    '<section class="card"><h2>Données</h2><div class="grid2"><button class="btn ghost" data-action="load-demo">🎭 Essayer l’exemple</button><button class="btn danger" data-action="reset">Tout effacer</button></div>' +
     '<span class="muted small">lrtfinance ne donne pas de conseil en investissement : les analyses et projections reposent sur vos chiffres et vos hypothèses.</span></section>';
 }
 
@@ -4333,7 +4371,7 @@ function importData(file) {
     try {
       const data = L.normalizeState(JSON.parse(String(r.result)));
       if (!data.people.length) throw new Error('format');
-      confirmBox('Importer cette sauvegarde ?', 'Les données actuelles seront remplacées par celles du fichier.', 'Importer', () => { commit((st) => { Object.keys(st).forEach((k) => delete st[k]); Object.assign(st, data, { setupDone: true }); }); toast('Sauvegarde importée'); });
+      confirmBox('Importer cette sauvegarde ?', 'Les données actuelles seront remplacées par celles du fichier.', 'Importer', () => { U.demo = false; commit((st) => { Object.keys(st).forEach((k) => delete st[k]); Object.assign(st, data, { setupDone: true }); }); toast('Sauvegarde importée'); });
     } catch (e) { toast('Ce fichier n’est pas une sauvegarde lrtfinance valide.'); }
   };
   r.readAsText(file);
@@ -4548,8 +4586,23 @@ const ACTIONS = {
   'month-go'(d) { U.month = d.v; if (U.tab === 'accueil') U.tab = 'foyer'; render(); window.scrollTo(0, 0); },
   classify(d) { const a = S.accounts.find((x) => x.id === d.acc); if (!a) return; const p = (a.positions || []).find((x) => x.id === d.id); U.tab = 'actifs'; U.accountId = a.id; render(); if (p) positionForm(a, p); },
   'tour-start'() { closeModal(); tourGo(0); },
+  'wb-keep'() { commit((st) => { st.settings.v5Seen = true; }); U.tab = 'accueil'; render(); window.scrollTo(0, 0); },
+  'wb-tour'() { commit((st) => { st.settings.v5Seen = true; }, { render: false }); tourGo(0); },
+  'wb-demo'() { commit((st) => { st.settings.v5Seen = true; }, { render: false }); enterDemo(namesFromState()); },
+  'wb-fresh'() {
+    openForm({ title: '🌱 Repartir de zéro ?', intro: 'Comptes, biens, budget et objectifs seront effacés de cet appareil. Les prénoms du foyer sont gardés. Conseil : exportez d’abord une sauvegarde, au cas où.', noFocus: true,
+      fields: [{ type: 'raw', html: '<button type="button" class="btn ghost full" data-action="export">💾 Exporter d’abord une sauvegarde</button>' }],
+      submit: 'Tout effacer et repartir',
+      onSubmit() { const names = namesFromState(); setTimeout(() => { replaceState(emptyState(names)); commit((st) => { st.settings.v5Seen = true; st.settings.tourDone = true; }); U.tab = 'accueil'; render(); toast('C’est parti : ajoutez vos comptes avec « + Ajouter » 🌱'); }, 0); } });
+  },
+  'demo-quit'() {
+    U.demo = false; U.tour = null; U.tab = 'accueil'; U.person = 'all'; U.accountId = null; U.propertyId = null; U.month = nowKey();
+    const local = Store.loadLocal(); S = L.normalizeState(local || {});
+    render(); window.scrollTo(0, 0);
+    toast(S.setupDone ? 'Retour à vos vraies données ✓' : 'Exemple terminé');
+  },
   'tour-go'(d) { tourGo(Number(d.v)); },
-  'tour-end'() { U.tour = null; U.tab = 'accueil'; commit((st) => { st.settings.tourDone = true; }); window.scrollTo(0, 0); },
+  'tour-end'() { U.tour = null; U.tab = 'accueil'; commit((st) => { st.settings.tourDone = true; }); window.scrollTo(0, 0); if (U.demo) toast('Touchez « Quitter l’exemple » en haut pour revenir ' + (U.hadData ? 'à vos données' : 'à l’accueil')); },
   'hello-close'() { commit((st) => { st.settings.tourDone = true; }); },
   'add-folder'() { folderForm(); },
   'edit-folder'(d) { folderForm(S.folders.find((f) => f.id === d.id)); },
@@ -4573,9 +4626,9 @@ const ACTIONS = {
   'edit-goal'(d) { goalForm(S.goals.find((g) => g.id === d.id)); },
   export() { exportData(); },
   import() { const f = $('#import-file'); if (f) f.click(); },
-  'load-demo'() { confirmBox('Recharger l’exemple ?', 'Vos données actuelles seront remplacées par l’exemple.', 'Recharger', () => { const names = { f: (S.people[0] || {}).name, m: (S.people[1] || {}).name, c: (S.people.find((p) => p.role === 'Enfant') || {}).name, cy: (S.people.find((p) => p.role === 'Enfant') || {}).birthYear }; replaceState(demoState(names)); }); },
+  'load-demo'() { if (U.demo) return; enterDemo(namesFromState()); },
   reset() { confirmBox('Tout effacer ?', 'Comptes, biens, budget et objectifs seront supprimés. Pensez à exporter une sauvegarde avant.', 'Tout effacer', () => { const names = { f: (S.people[0] || {}).name, m: (S.people[1] || {}).name, c: (S.people.find((p) => p.role === 'Enfant') || {}).name, cy: (S.people.find((p) => p.role === 'Enfant') || {}).birthYear }; replaceState(emptyState(names)); commit((st) => { st.settings.tourDone = true; }); U.tab = 'accueil'; render(); toast('Tout est effacé : ajoutez vos vrais comptes 🌱'); }); },
-  'start-empty'() { const v = welcomeValues(); replaceState(emptyState(v)); },
+  'start-empty'() { const v = welcomeValues(); U.demo = false; replaceState(emptyState(v)); commit((st) => { st.settings.v5Seen = true; }); toast('Bienvenue ! Touchez « Lancer la visite » pour découvrir chaque écran 🌸'); },
   'close-modal'() { closeModal(); },
   'modal-bg'(d, el, ev) { if (ev.target === el) closeModal(); },
   'form-delete'() { const cb = formCtx && formCtx.onDelete; closeModal(); if (cb) cb(); }
@@ -4592,7 +4645,7 @@ function onClick(ev) {
   fn(el.dataset, el, ev);
 }
 function onSubmit(ev) {
-  if (ev.target.id === 'welcome-form') { ev.preventDefault(); replaceState(demoState(welcomeValues())); tourGo(0); return; }
+  if (ev.target.id === 'welcome-form') { ev.preventDefault(); enterDemo(welcomeValues()); return; }
   if (ev.target.id !== 'modal-form') return;
   ev.preventDefault();
   const ctx = formCtx;
@@ -4667,7 +4720,7 @@ async function boot() {
   if (S.setupDone && !U.readOnly) { if (runPlans(true)) render(); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-window.__lrt = window.__bloom = { get state() { return S; }, U, L };
+window.__lrt = window.__bloom = { get state() { return S; }, U, L, demoState, emptyState };
 let resizeTimer = null, lastW = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40 && !$('#modal')) { lastW = window.innerWidth; render(); } }, 250); });
 
