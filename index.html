@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFF4F7">
-<title>Bloom · Patrimoine du foyer</title>
+<meta name="theme-color" content="#C93F7C">
+<title>lrtfinance · Patrimoine du foyer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bloom">
-<meta name="description" content="Bloom : le patrimoine de votre foyer, clair et joli. Comptes, placements, immobilier, budget et projets.">
+<meta name="apple-mobile-web-app-title" content="lrtfinance">
+<meta name="description" content="lrtfinance : le patrimoine de votre foyer, clair et joli. Comptes, placements, immobilier, budget et projets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -305,13 +305,155 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
 .emoji-opt input:checked+span{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 0 0 2px rgba(217,79,134,.25)}
 .emoji-opt input:focus-visible+span{outline:3px solid #F3A3C3}
 
+/* ===== v5 : lrtfinance — plus de contraste, cadres, couleurs ===== */
+:root{--bg:#FCEEF3;--line:#F3DCE5;--line2:#EBB9CC;--soft:#6E5060;--shadow:0 6px 18px rgba(168,41,92,.08)}
+body{background:radial-gradient(1200px 500px at 100% -10%,#F4E4FB 0,transparent 60%),var(--bg);background-attachment:fixed}
+.card{border:1.5px solid var(--line2);box-shadow:var(--shadow)}
+.card.dark{border-color:transparent;background:linear-gradient(150deg,#3B2A33 0%,#5A3450 100%)}
+.card.flat{border:1.5px solid var(--line2)}
+h2 .e,h1 .e,h3 .e{font-style:normal;margin-right:6px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.top{background:linear-gradient(180deg,#FFFFFF 0%,rgba(253,231,239,.96) 100%);border-bottom:1.5px solid var(--line2)}
+.logo i{display:none}
+.logo .lm{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#D94F86,#7E5BC4);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:800;font-size:13px;letter-spacing:-.5px;box-shadow:0 4px 12px rgba(217,79,134,.35)}
+.logo b{font-family:var(--sans);font-weight:800;letter-spacing:-.6px}
+.logo b span{color:var(--rose)}
+.ibtn{background:var(--rose-soft);border-color:var(--line2);color:var(--rose-ink)}
+.chip{background:#fff;border:1.5px solid var(--line2);color:var(--ink)}
+.chip[aria-pressed="false"]:hover{background:var(--rose-soft)}
+.btn.ghost{background:var(--rose-soft);color:var(--rose-ink);border:1.5px solid var(--line2)}
+.btn.ghost:hover{background:#FBD9E6}
+.btn{box-shadow:0 3px 10px rgba(217,79,134,.18)}
+.btn.ghost,.btn.danger{box-shadow:none}
+.btn.mint{background:var(--mint)}
+.btn.lilac{background:var(--lilac)}
+.tile{border:1.5px solid rgba(0,0,0,.04)}
+.t-rose{background:#FCDCE8}.t-lilac{background:#E9DFFA}.t-mint{background:#D6F0E5}.t-gold{background:#FDEDC4}.t-peach{background:#FFE2D4}
+.tile span{font-size:12px}
+.seg{background:#F7E1EA;border:1px solid var(--line2)}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#D94F86,#B34AA8);color:#fff;box-shadow:0 2px 8px rgba(217,79,134,.3)}
+.dark .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.list-item{border-top:1.5px solid var(--line)}
+.muted{color:var(--soft)}
+.badge{border:1px solid rgba(0,0,0,.05)}
+/* barre du bas en couleur */
+.nav{background:linear-gradient(120deg,#C93F7C 0%,#A6479F 55%,#7E5BC4 100%);border-top:0;box-shadow:0 -6px 24px rgba(126,91,196,.25)}
+.nav button{color:rgba(255,255,255,.82)}
+.nav button[aria-current="page"]{color:var(--rose-ink);background:#fff;box-shadow:0 3px 10px rgba(59,42,51,.18)}
+.nav button:focus-visible{outline:3px solid #fff}
+.nav .ne{font-size:19px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.nav button.tour-hl{animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+.fab{background:linear-gradient(135deg,#D94F86,#B34AA8);bottom:calc(88px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.nav{background:linear-gradient(180deg,#C93F7C 0%,#7E5BC4 100%)}}
+/* onglets internes (Budget) */
+.subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;border:1.5px solid var(--line2);border-radius:18px;padding:5px;position:sticky;top:112px;z-index:15}
+.subtabs button{min-height:46px;border:0;border-radius:13px;background:transparent;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.subtabs button[aria-pressed="true"]{background:var(--dark);color:#fff}
+.subtabs button:focus-visible{outline:3px solid #F3A3C3}
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#FFFFFF,#FDE7EF);border:1.5px solid var(--line2);border-radius:20px;padding:6px}
+.monthnav h2{font-size:20px}
+/* grandes cartes cliquables */
+.pcard{position:relative;cursor:pointer;text-align:left;color:inherit;font:inherit;overflow:hidden}
+.pcard:hover{border-color:var(--rose)}
+.pcard:focus-visible{outline:3px solid #F3A3C3;outline-offset:2px}
+.pcard .band{margin:-18px -18px 4px;padding:14px 18px;display:flex;align-items:center;gap:12px;color:#fff}
+.pcard .band h3{font-family:var(--serif);font-size:21px;color:#fff}
+.pcard .band .emo{background:rgba(255,255,255,.22)!important}
+.pcard .band small{opacity:.92;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border:1.5px solid rgba(0,0,0,.04)}
+.kpi>span{font-size:11.5px;font-weight:700}
+.tile b .amt,.kpi b .amt{font-size:inherit}
+.tile b{font-size:17px}
+.kpi b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.1}
+.kpi em{font-style:normal;font-size:11.5px;opacity:.85}
+.k-good{background:#D6F0E5;color:#1F6E54}.k-bad{background:#FCDCE8;color:#A3233A}.k-lilac{background:#E9DFFA;color:#5B3D99}.k-gold{background:#FDEDC4;color:#7A5A10}
+.meter{display:flex;flex-direction:column;gap:5px}
+.meter .row{font-size:12.5px}
+.meter .trk{height:12px;border-radius:99px;background:#F3E3EA;overflow:hidden;position:relative}
+.meter .trk i{display:block;height:100%;border-radius:99px}
+.flow{display:flex;height:16px;border-radius:99px;overflow:hidden;gap:2px;background:#F3E3EA}
+.flow i{display:block;height:100%}
+.go{display:flex;justify-content:flex-end;font-weight:700;color:var(--rose-ink);font-size:13px;gap:4px;align-items:center}
+.pgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:700px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dvbar{display:grid;grid-template-columns:1fr 1fr;align-items:center;height:22px;position:relative}
+.dvbar .neg-side{display:flex;justify-content:flex-end;height:100%}
+.dvbar .pos-side{display:flex;justify-content:flex-start;height:100%;border-left:2px solid var(--ink)}
+.dvbar i{display:block;height:100%;border-radius:6px}
+/* enveloppes du budget */
+.envs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.envs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.env{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;border:1.5px solid var(--line2);background:#fff;cursor:pointer;text-align:left;color:inherit;font:inherit;min-width:0}
+.env:hover{border-color:var(--rose)}
+.env:focus-visible{outline:3px solid #F3A3C3}
+.env .top-l{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.env b.n{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.env .amt-l{font-family:var(--serif);font-size:20px;line-height:1}
+.env.over{background:#FFF1F3;border-color:#F2B8C4}.env.warn{background:#FFF8EA;border-color:#F3D7A0}.env.ok{background:#F2FBF7;border-color:#BFE6D6}
+.ring{flex:0 0 auto}
+.legend2{display:flex;flex-direction:column;width:100%}
+.legend2 button{display:flex;align-items:center;gap:10px;padding:9px 4px;border:0;border-top:1.5px solid var(--line);background:transparent;cursor:pointer;color:inherit;font:inherit;text-align:left;border-radius:10px}
+.legend2 button:first-child{border-top:0}
+.legend2 button:hover{background:var(--rose-soft)}
+.legend2 .grow{flex:1;min-width:0}
+.legend2 .pc{font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg)}
+/* virements : chacun */
+.who-card{border-radius:20px;padding:14px;border:1.5px solid var(--line2);background:#fff;display:flex;flex-direction:column;gap:10px}
+.who-head{display:flex;align-items:center;gap:10px}
+.pay-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);border:1.5px solid transparent;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.pay-row:hover{border-color:var(--line2)}
+.pay-row .box{width:28px;height:28px;border-radius:9px;border:2px solid var(--line2);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent;flex:0 0 auto}
+.pay-row.ok{background:#E6F5EF}
+.pay-row.ok .box{background:var(--mint);border-color:var(--mint);color:#fff}
+.pay-row.ok .lbl{text-decoration:line-through;opacity:.7}
+.pay-row .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.pay-row:focus-visible{outline:3px solid #F3A3C3}
+.rulebar{display:flex;min-height:34px;border-radius:12px;overflow:hidden;gap:3px}
+.rulebar i{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-style:normal;font-weight:700;font-size:12px;line-height:1.2;padding:4px 6px;min-width:44px}
+.remind{border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#FFF6DE,#FDE7EF);border:1.5px solid #F3D7A0;display:flex;flex-direction:column;gap:10px}
+.remind h3{font-size:19px}
+.pp{display:flex;flex-wrap:wrap;gap:6px}
+.pp span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--line2)}
+.rule-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rule-in label{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.rule-in input{min-height:46px;border-radius:12px;border:1.5px solid var(--line2);padding:0 12px;font-size:16px;background:#fff}
+/* analyse diversification */
+.dv-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:1000px){.dv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dv-card .donut-wrap{display:flex;justify-content:center}
+.verdict{font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px}
+.v-good{background:#D6F0E5;color:#1F6E54}.v-mid{background:#FFF0DF;color:#9A4E0B}.v-bad{background:#FDE4E8;color:#A3233A}.v-none{background:var(--bg);color:var(--soft)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.45}
+.chk b{display:block;font-size:14px}
+.chk .ce{font-size:18px;line-height:1.2;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.chk.bravo{background:#E6F5EF;color:#1F6E54}.chk.attention{background:#FFF0DF;color:#8A4A0B}.chk.info{background:#EEF2F7;color:#3A4A63}.chk.alerte{background:#FDE4E8;color:#A3233A}
+/* visite guidée */
+.tour{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;display:flex;justify-content:center;pointer-events:none}
+.tour-card{pointer-events:auto;max-width:520px;width:100%;background:#fff;border-radius:24px;border:2px solid var(--rose);box-shadow:0 18px 50px rgba(59,42,51,.35);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;animation:sheet .3s cubic-bezier(.2,.8,.2,1) both}
+.tour-card .te{font-size:30px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.tour-card p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.tour-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.dots{display:flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line2)}
+.dots i.on{width:20px;background:var(--rose)}
+.tour-veil{position:fixed;inset:0;background:rgba(59,42,51,.18);z-index:60;pointer-events:none}
+@media (min-width:900px){.tour{bottom:24px;left:240px}}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5}
+.steps li::before{counter-increment:s;content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--rose);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.hello{background:linear-gradient(135deg,#FDE7EF,#F0EAFB);border:1.5px solid var(--line2)}
+.dark .legend2 button{border-color:rgba(255,255,255,.14)}
+.dark .legend2 button:hover{background:rgba(255,255,255,.1)}
+.dark .legend2 b{color:#fff}
+
 </style>
 </head>
 <body>
-<div id="app" class="app"><p style="padding:40px;text-align:center;font-family:system-ui">Chargement de Bloom…</p></div>
-<noscript>Bloom a besoin de JavaScript pour fonctionner.</noscript>
+<div id="app" class="app"><p style="padding:40px;text-align:center;font-family:system-ui">Chargement de lrtfinance…</p></div>
+<noscript>lrtfinance a besoin de JavaScript pour fonctionner.</noscript>
 <script>
-/* Bloom — moteur de calcul (fonctions pures, testées avec node:test) */
+/* lrtfinance — moteur de calcul (fonctions pures, testées avec node:test) */
 (function (root) {
   'use strict';
 
@@ -955,13 +1097,240 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
       addItem(bankOf(x.bank), { id: x.id, label: x.label, group: 'Ajout ce mois-ci', amount, planned: 0, extra: true, edited: true, day: x.day, freq: 'mois', split: splitAmount(amount, x.payer || 'commun', {}, state.people, mode) });
     });
     const list = Object.values(banks).sort((a, b) => (a.bank === NO_BANK) - (b.bank === NO_BANK) || b.total - a.total);
-    const done = mo.transfersDone || {}, sent = mo.sent || {};
+    const done = mo.transfersDone || {}, sent = mo.sent || {}, paid = mo.paid || {};
+    const st = state.settings || {};
     list.forEach((b) => {
-      b.done = !!done[b.bank];
+      /* Règle de partage : celle de la banque, sinon la règle du foyer, sinon le détail des charges */
+      b.byCharges = b.byPerson;
+      const own = (st.bankRules || {})[b.bank];
+      const rule = own && ruleIds(own, state.people).length ? own : (st.ruleMode === 'fixe' ? st.transferRule : null);
+      const rs = rule ? ruleSplit(b.total, rule, state.people) : null;
+      b.rule = rs ? normRule(rule, state.people) : null;
+      b.ruleSource = rs ? (own && ruleIds(own, state.people).length ? 'banque' : 'foyer') : 'charges';
+      if (rs) b.byPerson = rs;
       b.sent = sent[b.bank] !== undefined && sent[b.bank] !== '' ? num(sent[b.bank]) : null;
       b.gap = b.sent === null ? 0 : b.sent - b.total;
+      const payers = Object.keys(b.byPerson).filter((k) => b.byPerson[k] > 0.004);
+      const pb = paid[b.bank] || {};
+      b.paidBy = {};
+      payers.forEach((k) => { b.paidBy[k] = pb[k] !== undefined ? !!pb[k] : !!done[b.bank]; });
+      b.done = payers.length ? payers.every((k) => b.paidBy[k]) : !!done[b.bank];
     });
     return { banks: list, total: sum(list, (b) => b.total), planned: sum(list, (b) => b.planned), doneCount: list.filter((b) => b.done).length, unplanned, removed };
+  }
+
+  /* ---------- règle de partage des virements (ex. 30 % / 70 %) ---------- */
+  function ruleIds(rule, people) {
+    return Object.keys(rule || {}).filter((k) => num(rule[k]) > 0 && (people || []).some((p) => p.id === k));
+  }
+  function normRule(rule, people) {
+    const ids = ruleIds(rule, people), tot = sum(ids, (k) => num(rule[k]));
+    const out = {};
+    ids.forEach((k) => { out[k] = tot ? num(rule[k]) / tot * 100 : 0; });
+    return out;
+  }
+  function ruleSplit(amount, rule, people) {
+    const ids = ruleIds(rule, people);
+    const tot = sum(ids, (k) => num(rule[k]));
+    if (!tot) return null;
+    const out = {};
+    ids.forEach((k) => { out[k] = num(amount) * num(rule[k]) / tot; });
+    return out;
+  }
+  /* Coche « fait » pour une personne et une banque (fonction pure : renvoie un nouvel état du mois) */
+  function setPersonPaid(month, bank, pid, value, payers) {
+    const m = Object.assign({}, month || {});
+    const wasDone = !!(m.transfersDone || {})[bank];
+    const p = Object.assign({}, (m.paid || {})[bank]);
+    if (wasDone) (payers || []).forEach((k) => { if (p[k] === undefined) p[k] = true; });
+    p[pid] = !!value;
+    m.paid = Object.assign({}, m.paid, { [bank]: p });
+    if (wasDone && !value) m.transfersDone = Object.assign({}, m.transfersDone, { [bank]: false });
+    return m;
+  }
+  /* Les virements vus « par personne » : ce que chacun doit envoyer, banque par banque */
+  function personTransfers(tr, people) {
+    const out = {};
+    (tr.banks || []).forEach((b) => Object.keys(b.byPerson).forEach((k) => {
+      const a = b.byPerson[k];
+      if (!(a > 0.004) || k === 'commun') return;
+      const o = out[k] || (out[k] = { id: k, total: 0, paidTotal: 0, items: [] });
+      const ok = !!(b.paidBy || {})[k];
+      o.items.push({ bank: b.bank, amount: a, paid: ok, day: b.day, pct: b.total ? a / b.total * 100 : 0, ruleSource: b.ruleSource });
+      o.total += a; if (ok) o.paidTotal += a;
+    }));
+    const order = (people || []).map((p) => p.id);
+    return Object.values(out).map((o) => Object.assign(o, { paidCount: o.items.filter((i) => i.paid).length, done: o.items.every((i) => i.paid) }))
+      .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
+  /* État d'un mois : combien de virements restent à cocher (pour le rappel « avez-vous fait… ? ») */
+  function transferProgress(state, key) {
+    const tr = transfersForMonth(state, key);
+    const pp = personTransfers(tr, state.people);
+    const lines = sum(pp, (p) => p.items.length), paidLines = sum(pp, (p) => p.paidCount);
+    return { key, persons: pp, lines, paidLines, left: lines - paidLines, total: tr.total, leftAmount: sum(pp, (p) => p.total - p.paidTotal), touched: !!(state.adjust || {})[key] };
+  }
+
+  /* ======================================================================
+     Diversification : classes d'actifs, zones géographiques, secteurs
+     (répartitions des indices = ordres de grandeur, à titre indicatif)
+     ====================================================================== */
+  const ZONES = {
+    amn: { label: 'Amérique du Nord', emoji: '🇺🇸', color: '#5B6BD9' },
+    eu: { label: 'Europe (hors France)', emoji: '🇪🇺', color: '#7E5BC4' },
+    fr: { label: 'France', emoji: '🇫🇷', color: '#D94F86' },
+    jp: { label: 'Japon & Pacifique', emoji: '🗾', color: '#F4A68B' },
+    em: { label: 'Pays émergents', emoji: '🌏', color: '#2E9C78' },
+    other: { label: 'Autres', emoji: '🌍', color: '#8FA3B8' },
+    na: { label: 'Non classé', emoji: '❔', color: '#D9C6CF' }
+  };
+  const SECTORS = {
+    tech: { label: 'Technologie', emoji: '💻', color: '#5B6BD9' },
+    fin: { label: 'Banque & assurance', emoji: '🏦', color: '#7E5BC4' },
+    sante: { label: 'Santé', emoji: '💊', color: '#2E9C78' },
+    indus: { label: 'Industrie', emoji: '⚙️', color: '#8A6D3B' },
+    cycl: { label: 'Luxe & conso. plaisir', emoji: '👜', color: '#D94F86' },
+    base: { label: 'Conso. de base', emoji: '🛒', color: '#F4A68B' },
+    com: { label: 'Télécoms & médias', emoji: '📱', color: '#B07CD8' },
+    energie: { label: 'Énergie', emoji: '⛽', color: '#E0B341' },
+    mat: { label: 'Matériaux & chimie', emoji: '🧪', color: '#6FA8A0' },
+    util: { label: 'Eau, gaz, électricité', emoji: '💡', color: '#9FC46B' },
+    immo: { label: 'Immobilier coté', emoji: '🏢', color: '#C9A227' },
+    na: { label: 'Non classé', emoji: '❔', color: '#D9C6CF' }
+  };
+  const WORLD_SECT = { tech: 26, fin: 17, indus: 11, sante: 10, cycl: 10, com: 8, base: 6, energie: 4, mat: 3, util: 3, immo: 2 };
+  const INDEXES = {
+    world: { label: 'ETF Monde (MSCI World)', zones: { amn: 75, eu: 13, fr: 3, jp: 8, other: 1 }, sectors: WORLD_SECT },
+    acwi: { label: 'ETF Monde + émergents (ACWI)', zones: { amn: 66, eu: 12, fr: 3, jp: 7, em: 11, other: 1 }, sectors: { tech: 26, fin: 17, indus: 10, sante: 9, cycl: 10, com: 8, base: 6, energie: 4, mat: 4, util: 3, immo: 3 } },
+    sp500: { label: 'ETF S&P 500 (États-Unis)', zones: { amn: 100 }, sectors: { tech: 33, fin: 13, sante: 10, cycl: 10, com: 10, indus: 8, base: 6, energie: 3, util: 3, immo: 2, mat: 2 } },
+    nasdaq: { label: 'ETF Nasdaq 100', zones: { amn: 97, eu: 3 }, sectors: { tech: 58, com: 16, cycl: 13, sante: 6, base: 4, indus: 3 } },
+    europe: { label: 'ETF Europe (Stoxx 600)', zones: { eu: 83, fr: 17 }, sectors: { fin: 22, indus: 18, sante: 14, base: 9, cycl: 8, tech: 8, mat: 5, energie: 5, util: 5, com: 4, immo: 2 } },
+    cac40: { label: 'ETF CAC 40 (France)', zones: { fr: 100 }, sectors: { cycl: 24, indus: 22, fin: 10, sante: 10, base: 9, mat: 7, energie: 7, tech: 5, util: 3, com: 2, immo: 1 } },
+    em: { label: 'ETF Pays émergents', zones: { em: 100 }, sectors: { tech: 25, fin: 23, cycl: 13, com: 9, indus: 7, mat: 6, base: 5, energie: 5, sante: 3, util: 2, immo: 2 } },
+    japan: { label: 'ETF Japon', zones: { jp: 100 }, sectors: { indus: 23, cycl: 17, tech: 14, fin: 13, com: 8, sante: 7, base: 6, mat: 6, immo: 3, util: 2, energie: 1 } }
+  };
+  /* Quelques grandes actions connues (par ISIN, puis par nom) */
+  const STOCKS = [
+    ['FR0000120321', /l.?or[ée]al/i, 'fr', 'base'], ['FR0000120073', /air liquide/i, 'fr', 'mat'], ['FR0000121014', /lvmh/i, 'fr', 'cycl'],
+    ['FR0000052292', /herm[eè]s/i, 'fr', 'cycl'], ['FR0000120271', /total/i, 'fr', 'energie'], ['FR0000131104', /bnp/i, 'fr', 'fin'],
+    ['FR0000120578', /sanofi/i, 'fr', 'sante'], ['FR0000121972', /schneider/i, 'fr', 'indus'], ['FR0000073272', /safran/i, 'fr', 'indus'],
+    ['FR0000125486', /vinci/i, 'fr', 'indus'], ['FR0000120628', /\baxa\b/i, 'fr', 'fin'], ['FR0000120644', /danone/i, 'fr', 'base'],
+    ['FR0000121667', /essilor/i, 'fr', 'sante'], ['FR0000133308', /orange/i, 'fr', 'com'], ['FR0010208488', /engie/i, 'fr', 'util'],
+    ['FR0000125338', /capgemini/i, 'fr', 'tech'], ['FR0000130809', /soci[ée]t[ée] g[ée]n[ée]rale/i, 'fr', 'fin'], ['FR0000124141', /veolia/i, 'fr', 'util'],
+    ['FR0000045072', /cr[ée]dit agricole/i, 'fr', 'fin'], ['FR0000131906', /renault/i, 'fr', 'cycl'], ['FR0000121485', /kering/i, 'fr', 'cycl'],
+    ['NL0000235190', /airbus/i, 'fr', 'indus'], ['FR0014003TT8', /dassault syst/i, 'fr', 'tech'], ['FR0000125007', /saint.?gobain/i, 'fr', 'indus'],
+    ['NL0010273215', /\basml\b/i, 'eu', 'tech'], ['DE0007164600', /\bsap\b/i, 'eu', 'tech'], ['DK0062498333', /novo nordisk/i, 'eu', 'sante'], ['CH0038863350', /nestl[ée]/i, 'eu', 'base'],
+    ['US0378331005', /\bapple\b/i, 'amn', 'tech'], ['US5949181045', /microsoft/i, 'amn', 'tech'], ['US67066G1040', /nvidia/i, 'amn', 'tech'],
+    ['US0231351067', /amazon/i, 'amn', 'cycl'], ['US02079K3059', /alphabet|google/i, 'amn', 'com'], ['US30303M1027', /meta platforms|facebook/i, 'amn', 'com'],
+    ['US88160R1014', /tesla/i, 'amn', 'cycl'], ['US0846707026', /berkshire/i, 'amn', 'fin'], ['US46625H1005', /jp ?morgan/i, 'amn', 'fin'], ['US92826C8394', /\bvisa\b/i, 'amn', 'fin']
+  ];
+  const ETF_HINT = /etf|tracker|ucits|msci|s&p|stoxx|nasdaq|ftse|cac 40|amundi|ishares|lyxor|vanguard|xtrackers|spdr|bnp paribas easy|world|monde/i;
+  function guessIndex(name, isin) {
+    const n = String(name || '');
+    const known = { LU1681043599: 'world', IE00B4L5Y983: 'world', FR0011869353: 'world', IE00BK5BQT80: 'acwi', FR0013412020: 'em', LU1681048804: 'sp500', IE00B5BMR087: 'sp500', FR0011871128: 'sp500', FR0011871110: 'nasdaq', LU1681038243: 'nasdaq', FR0007052782: 'cac40', LU1681046931: 'cac40', IE00B4K48X80: 'europe', LU1681040223: 'europe', LU1681040496: 'europe', IE00BKM4GZ66: 'em', LU1681045370: 'em', LU1681037518: 'japan' };
+    if (isin && known[String(isin).toUpperCase()]) return known[String(isin).toUpperCase()];
+    if (!ETF_HINT.test(n) && !/[ée]mergent|emerging|japon|japan|topix|nikkei|europe/i.test(n)) return null;
+    if (/acwi|all.?world|monde.*[ée]mergent|world.*emerging/i.test(n)) return 'acwi';
+    if (/[ée]mergent|emerging/i.test(n)) return 'em';
+    if (/nasdaq/i.test(n)) return 'nasdaq';
+    if (/s&p ?500|sp ?500|s and p|usa|[ée]tats.?unis/i.test(n)) return 'sp500';
+    if (/cac ?40|france/i.test(n)) return 'cac40';
+    if (/stoxx|europe|euro/i.test(n)) return 'europe';
+    if (/japon|japan|topix|nikkei/i.test(n)) return 'japan';
+    if (/world|monde|global/i.test(n)) return 'world';
+    return null;
+  }
+  /* Exposition d'une ligne : réglage manuel > indice (ETF) > action connue > non classé */
+  function positionExposure(p) {
+    const prof = p.profile && p.profile !== 'auto' ? p.profile : null;
+    if (prof && INDEXES[prof]) return { zones: INDEXES[prof].zones, sectors: INDEXES[prof].sectors, source: 'indice', label: INDEXES[prof].label };
+    if (prof === 'stock' || (p.zone && p.zone !== 'auto') || (p.sector && p.sector !== 'auto')) {
+      const s = !prof ? STOCKS.find((x) => x[0] === String(p.isin || '').toUpperCase() || x[1].test(p.name || '')) : null;
+      const z = p.zone && p.zone !== 'auto' ? p.zone : (s ? s[2] : 'na'), se = p.sector && p.sector !== 'auto' ? p.sector : (s ? s[3] : 'na');
+      return { zones: { [z]: 100 }, sectors: { [se]: 100 }, source: 'manuel', label: 'Action · ' + ZONES[z].label };
+    }
+    const idx = guessIndex(p.name, p.isin);
+    if (idx) return { zones: INDEXES[idx].zones, sectors: INDEXES[idx].sectors, source: 'indice', label: INDEXES[idx].label + ' (reconnu)' };
+    const s = STOCKS.find((x) => x[0] === String(p.isin || '').toUpperCase() || x[1].test(p.name || ''));
+    if (s) return { zones: { [s[2]]: 100 }, sectors: { [s[3]]: 100 }, source: 'action', label: 'Action · ' + ZONES[s[2]].label + ' · ' + SECTORS[s[3]].label };
+    const cc = String(p.isin || '').slice(0, 2).toUpperCase();
+    if (cc && isISIN(p.isin) && !/^(LU|IE)$/.test(cc)) {
+      const z = cc === 'FR' ? 'fr' : cc === 'US' || cc === 'CA' ? 'amn' : cc === 'JP' || cc === 'AU' ? 'jp' : /^(DE|NL|BE|ES|IT|PT|AT|FI|IE|DK|SE|NO|CH|GB)$/.test(cc) ? 'eu' : /^(CN|IN|BR|TW|KR|MX|ZA)$/.test(cc) ? 'em' : 'other';
+      return { zones: { [z]: 100 }, sectors: { na: 100 }, source: 'pays', label: 'Pays d’après l’ISIN · secteur à préciser' };
+    }
+    return { zones: { na: 100 }, sectors: { na: 100 }, source: 'inconnu', label: 'À classer' };
+  }
+  function shareScore(obj, n) {
+    const vals = Object.keys(obj).filter((k) => k !== 'na' && obj[k] > 0).map((k) => obj[k]);
+    const tot = sum(vals);
+    if (tot <= 0) return 0;
+    const hhi = sum(vals, (v) => Math.pow(v / tot, 2));
+    return Math.max(0, Math.min(100, Math.round((1 - hhi) / (1 - 1 / n) * 100)));
+  }
+  function portfolioExposure(state, person) {
+    const zones = {}, sectors = {}, lines = [];
+    let total = 0, cryptoTotal = 0;
+    (state.accounts || []).forEach((a) => {
+      const s = accountStats(a), sh = shareOf(a.owners, person || 'all');
+      if (!sh) return;
+      s.positions.forEach((p) => {
+        const v = p.value * sh;
+        if (v <= 0) return;
+        if (a.type === 'crypto' || s.cls === 'crypto') { cryptoTotal += v; return; }
+        const ex = positionExposure(p);
+        total += v;
+        Object.keys(ex.zones).forEach((k) => { zones[k] = (zones[k] || 0) + v * ex.zones[k] / sum(Object.values(ex.zones)); });
+        Object.keys(ex.sectors).forEach((k) => { sectors[k] = (sectors[k] || 0) + v * ex.sectors[k] / sum(Object.values(ex.sectors)); });
+        lines.push({ id: p.id, accountId: a.id, account: a.name, name: p.name, value: v, source: ex.source, label: ex.label, zones: ex.zones, sectors: ex.sectors });
+      });
+    });
+    lines.sort((x, y) => y.value - x.value);
+    return {
+      total, cryptoTotal, zones, sectors, lines,
+      unknown: lines.filter((l) => l.source === 'inconnu' || l.source === 'pays'),
+      zoneScore: shareScore(zones, 5), sectorScore: shareScore(sectors, 9)
+    };
+  }
+  /* Le bilan de diversification, avec des messages simples */
+  function diversificationReport(state, nowKey, person) {
+    const pat = patrimony(state, { person: person || 'all', now: nowKey });
+    const ex = portfolioExposure(state, person);
+    const checks = [];
+    const add = (o) => checks.push(o);
+    const share = (obj, tot) => { const o = {}; Object.keys(obj).forEach((k) => { o[k] = tot > 0 ? obj[k] / tot * 100 : 0; }); return o; };
+    const zp = share(ex.zones, ex.total), sp = share(ex.sectors, ex.total);
+    const gross = pat.gross;
+    const classScore = diversification(pat.byClass);
+    // Classes d'actifs
+    if (gross > 0) {
+      const immo = pat.byClass.immo / gross * 100, crypto = pat.byClass.crypto / gross * 100;
+      const safe = (pat.byClass.liquidites + pat.byClass.epargne) / gross * 100, bourse = (pat.byClass.actions + pat.byClass.av) / gross * 100;
+      if (classScore >= 55) add({ dim: 'classes', level: 'bravo', title: 'Vos familles de placements sont variées', text: 'Épargne, placements et immobilier se complètent : quand l’un traverse une mauvaise passe, les autres amortissent.' });
+      if (crypto > 10) add({ dim: 'classes', level: 'attention', title: 'Crypto : ' + Math.round(crypto) + ' % du patrimoine', text: 'Au-delà de 5 à 10 %, une chute des cryptos (déjà vue à −70 %) pèserait lourd sur l’ensemble.' });
+      else if (pat.byClass.crypto > 0) add({ dim: 'classes', level: 'bravo', title: 'Crypto bien dosée (' + Math.round(crypto) + ' %)', text: 'Une petite part, qui ne met pas le reste en danger.' });
+      if (immo > 85) add({ dim: 'classes', level: 'attention', title: 'Presque tout dans l’immobilier', text: 'Un patrimoine à ' + Math.round(immo) + ' % immobilier est solide mais peu disponible : vendre prend des mois.' });
+      if (bourse < 5 && gross > 30000) add({ dim: 'classes', level: 'info', title: 'Peu de placements en bourse', text: 'Sur le long terme (8 ans et plus), une part investie en ETF via un PEA ou une assurance vie diversifie le patrimoine.' });
+      if (safe < 3 && gross > 10000) add({ dim: 'classes', level: 'attention', title: 'Très peu d’argent disponible', text: 'Gardez de quoi faire face aux imprévus sur des livrets (3 à 6 mois de dépenses).' });
+    }
+    // Zones
+    if (ex.total > 1000) {
+      const known = Object.keys(zp).filter((k) => k !== 'na');
+      const top = known.sort((a, b) => zp[b] - zp[a])[0];
+      if (top && zp[top] > 70) add({ dim: 'zones', level: 'attention', title: 'Bourse très tournée vers ' + ZONES[top].label, text: Math.round(zp[top]) + ' % de vos actions dépendent d’une seule région. ' + (top === 'amn' ? 'C’est le cas des ETF Monde (les États-Unis pèsent environ 70 % du monde coté) : pour rééquilibrer, certains ajoutent un ETF Europe ou émergents.' : 'Un ETF Monde ajoute d’un coup les États-Unis, l’Europe et le Japon.') });
+      if ((zp.fr || 0) > 40) add({ dim: 'zones', level: 'info', title: 'Beaucoup de France (' + Math.round(zp.fr) + ' %)', text: 'La France représente environ 3 % de la bourse mondiale. Garder des actions françaises est un choix, mais votre emploi et votre logement sont déjà en France.' });
+      if (!(zp.em > 0) && ex.total > 5000) add({ dim: 'zones', level: 'info', title: 'Aucun pays émergent', text: 'Chine, Inde, Taïwan, Brésil… pèsent environ 10 % de la bourse mondiale. Un ETF « Monde ACWI » ou « Émergents » les inclut.' });
+      if (ex.zoneScore >= 45 && (!top || zp[top] <= 70)) add({ dim: 'zones', level: 'bravo', title: 'Plusieurs régions du monde', text: 'Vos actions sont réparties entre plusieurs zones : un pays en difficulté ne fait pas tout baisser.' });
+      // Secteurs
+      const ks = Object.keys(sp).filter((k) => k !== 'na').sort((a, b) => sp[b] - sp[a]);
+      const ts = ks[0];
+      if (ts && sp[ts] > 35) add({ dim: 'sectors', level: 'attention', title: 'Un secteur domine : ' + SECTORS[ts].label, text: Math.round(sp[ts]) + ' % de vos actions sont dans un même secteur. S’il traverse une crise, tout votre portefeuille la ressent.' });
+      const big = ks.filter((k) => sp[k] >= 5).length;
+      if (big >= 6 && (!ts || sp[ts] <= 35)) add({ dim: 'sectors', level: 'bravo', title: big + ' secteurs bien représentés', text: 'Technologie, santé, banques, industrie… vos actions couvrent de nombreux métiers différents.' });
+      else if (big < 4 && ex.total > 3000) add({ dim: 'sectors', level: 'attention', title: 'Peu de secteurs différents', text: 'Quelques actions seulement : un ETF Monde couvre d’un coup une dizaine de secteurs.' });
+      const unkPct = (zp.na || 0) + 0;
+      if (ex.unknown.length) add({ dim: 'zones', level: 'info', title: ex.unknown.length + ' ligne(s) à classer', text: 'Indiquez la zone et le secteur de ' + ex.unknown.slice(0, 3).map((l) => l.name).join(', ') + (ex.unknown.length > 3 ? '…' : '') + ' (Actifs › compte › ligne) pour une analyse complète.' + (unkPct > 0 ? ' Aujourd’hui ' + Math.round(unkPct) + ' % restent « non classés ».' : '') });
+    }
+    return { pat, ex, zp, sp, classScore, checks };
   }
 
   /* Écrit les ajustements d'un mois pour une banque (fonction pure : renvoie un nouvel état du mois) */
@@ -982,6 +1351,7 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
     m.sent = Object.assign({}, m.sent);
     if (!edits.keepSent && 'sent' in edits) { if (edits.sent === undefined || edits.sent === '' || edits.sent === null) delete m.sent[bank]; else m.sent[bank] = num(edits.sent); }
     if (edits.done !== undefined) m.transfersDone = Object.assign({}, m.transfersDone, { [bank]: !!edits.done });
+    if (edits.done !== undefined && m.paid && m.paid[bank]) { m.paid = Object.assign({}, m.paid); delete m.paid[bank]; }
     return m;
   }
 
@@ -1332,13 +1702,15 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
     RATES, CEILINGS, HCSF_MAX, continueAmort, amortSplitByYear, worksOf, estimateValue,
     splitAmount, householdCharges, findDuplicates, isDue, transfersForMonth, addHouseholdCharges, chargesCoverage,
     applyPlans, isISIN, parsePositions, snapshotValues, seriesFrom, orderedClasses, moveInArray,
-    ratios, diagnose, borrowCapacity, bankDossier, setBankAdjust, familyInfo, activeFamilies, reorderSubset, reorderClasses, NO_BANK
+    ratios, diagnose, borrowCapacity, bankDossier, setBankAdjust, familyInfo, activeFamilies, reorderSubset, reorderClasses, NO_BANK,
+    ruleSplit, normRule, ruleIds, setPersonPaid, personTransfers, transferProgress,
+    ZONES, SECTORS, INDEXES, guessIndex, positionExposure, portfolioExposure, diversificationReport, shareScore
   };
   root.Logic = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Bloom — petit générateur PDF sans dépendance (A4, Helvetica, accents français, €).
+/* lrtfinance — petit générateur PDF sans dépendance (A4, Helvetica, accents français, €).
    Le fichier produit est 100 % ASCII : le texte est écrit en hexadécimal (WinAnsiEncoding). */
 (function (root) {
   'use strict';
@@ -1454,7 +1826,7 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Bloom — mise en page du dossier patrimonial et bancaire (PDF) */
+/* lrtfinance — mise en page du dossier patrimonial et bancaire (PDF) */
 (function (root) {
   'use strict';
   const L = root.Logic || (typeof require !== 'undefined' ? require('./logic.js') : null);
@@ -1628,14 +2000,14 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
     }
 
     y += 6;
-    para('Chiffres calculés par Bloom à partir des montants saisis par le foyer. La capacité d’emprunt est indicative (règle des 35 % du HCSF, durée maximale 25 ans) ; seule la banque peut confirmer un accord de financement.', 8, MUTED);
+    para('Chiffres calculés par lrtfinance à partir des montants saisis par le foyer. La capacité d’emprunt est indicative (règle des 35 % du HCSF, durée maximale 25 ans) ; seule la banque peut confirmer un accord de financement.', 8, MUTED);
     footer();
     return doc;
   }
   function build(state, nowKey, project, opts) { return buildDoc(state, nowKey, project, opts).output(); }
 
   const api = { build, buildDoc };
-  root.BloomDossier = api;
+  root.LrtDossier = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1643,7 +2015,7 @@ tr.cur td{background:var(--rose-soft);font-weight:700}
 <script>
 (function () {
 'use strict';
-/* ===== Bloom — cœur de l'interface : état, sauvegarde, outils, graphiques, formulaires ===== */
+/* ===== lrtfinance — cœur de l'interface : état, sauvegarde, outils, graphiques, formulaires ===== */
 const L = window.Logic;
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1662,7 +2034,7 @@ const U = {
   actCls: 'all', reorder: false, budgetView: null,
   fut: { monthly: null, rate: null, preset: 'mine', years: 20, inflation: 2, fee: 0.5, delay: 5 },
   dossier: { price: '', apport: '', works: 0, notaryPct: 8, rate: 3.3, years: 25, insurancePct: 0.3 },
-  sync: 'local', readOnly: false
+  sync: 'local', readOnly: false, bsub: 'mois', tour: null
 };
 
 /* ---------- format ---------- */
@@ -1730,7 +2102,7 @@ const I = {
 const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>';
 
 /* ---------- sauvegarde : base du site (partagée) + copie locale ---------- */
-const LS_KEY = 'bloom-patrimoine-v1';
+const LS_KEY = 'bloom-patrimoine-v1'; /* ne pas changer : c’est là que sont vos données depuis la première version */
 const Store = {
   db: null, lastWritten: {}, timer: null, writing: false, again: false,
 
@@ -1813,7 +2185,7 @@ function paintSync() {
 
 /* Toute modification passe par ici : mise à jour, historique du patrimoine, sauvegarde, affichage */
 function commit(mutator, opts) {
-  if (U.readOnly) { toast('Lecture seule : demandez à la personne qui vous a partagé Bloom de vous donner l’accès en modification.'); return; }
+  if (U.readOnly) { toast('Lecture seule : demandez à la personne qui vous a partagé lrtfinance de vous donner l’accès en modification.'); return; }
   mutator(S);
   S.updatedAt = new Date().toISOString();
   try { S.snapshots = L.addSnapshot(S.snapshots, todayStr(), L.snapshotValues(S, nowKey())); } catch (e) { console.warn('historique', e); }
@@ -1895,7 +2267,7 @@ function dateLabels(dates, count) {
 function fmtDateShort(s) { const p = String(s).split('-'); return p.length >= 2 ? MONTHS_S[Number(p[1]) - 1] + ' ' + p[0].slice(2) : s; }
 
 /* Camembert cliquable : chaque part est un lien */
-function donut(segs, center, sub, size, action) {
+function donut(segs, center, sub, size, action, dark) {
   const sz = size || 180, r = sz / 2 - 18, cx = sz / 2, cy = sz / 2;
   const total = segs.reduce((s, x) => s + Math.max(0, x.value), 0);
   let a0 = -Math.PI / 2, arcs = '';
@@ -1913,8 +2285,8 @@ function donut(segs, center, sub, size, action) {
   });
   else arcs = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#F6E3EA"/>';
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" role="img" aria-label="Répartition"><g fill="none" stroke-width="26">' + arcs + '</g>' +
-    '<text class="amt" pointer-events="none" x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-family="DM Serif Display, Georgia, serif" font-size="' + (sz > 150 ? 20 : 16) + '" fill="#3B2A33">' + esc(center) + '</text>' +
-    '<text pointer-events="none" x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="#7A5C69">' + esc(sub || '') + '</text></svg>';
+    '<text class="amt" pointer-events="none" x="' + cx + '" y="' + (cy + 2) + '" text-anchor="middle" font-family="DM Serif Display, Georgia, serif" font-size="' + (sz > 150 ? 20 : 16) + '" fill="' + (dark ? '#FFFFFF' : '#3B2A33') + '">' + esc(center) + '</text>' +
+    '<text pointer-events="none" x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="' + (dark ? '#F6D9E3' : '#7A5C69') + '">' + esc(sub || '') + '</text></svg>';
 }
 
 /* Barres groupées par mois (revenus / dépenses), avec axe */
@@ -2116,16 +2488,16 @@ function gripKey(ev) {
 }
 const gripHtml = (label) => '<button type="button" class="grip" aria-label="Déplacer ' + esc(label) + ' (glisser, ou flèches haut et bas)" title="Glisser pour déplacer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>';
 
-/* ===== Bloom — écrans ===== */
+/* ===== lrtfinance — écrans ===== */
 const DEMO_NAMES = { f: 'Camille', m: 'Julien', c: 'Lou' }; /*DEMO_NAMES*/
 const TABS = [
-  { id: 'accueil', label: 'Accueil', icon: 'home' },
-  { id: 'actifs', label: 'Actifs', icon: 'trend' },
-  { id: 'immo', label: 'Immo', icon: 'house' },
-  { id: 'budget', label: 'Budget', icon: 'wallet' },
-  { id: 'foyer', label: 'Foyer', icon: 'folder' },
-  { id: 'analyse', label: 'Analyse', icon: 'spark' },
-  { id: 'futur', label: 'Futur', icon: 'rocket' }
+  { id: 'accueil', label: 'Accueil', icon: 'home', e: '🏠' },
+  { id: 'actifs', label: 'Actifs', icon: 'trend', e: '📈' },
+  { id: 'immo', label: 'Immo', icon: 'house', e: '🏡' },
+  { id: 'budget', label: 'Budget', icon: 'wallet', e: '💰' },
+  { id: 'foyer', label: 'Foyer', icon: 'folder', e: '🤝' },
+  { id: 'analyse', label: 'Analyse', icon: 'spark', e: '🧭' },
+  { id: 'futur', label: 'Futur', icon: 'rocket', e: '🚀' }
 ];
 
 const LEXIQUE = [
@@ -2137,7 +2509,7 @@ const LEXIQUE = [
   ['Épargne de précaution', 'Un coussin de 3 à 6 mois de dépenses sur des livrets, pour faire face aux imprévus sans toucher à vos placements.'],
   ['PRU', 'Prix de revient unitaire : le prix moyen auquel vous avez acheté une action, frais compris. Il sert à calculer votre plus ou moins-value.'],
   ['Plus-value latente', 'Le gain (ou la perte) que vous feriez si vous vendiez aujourd’hui. Tant que vous ne vendez pas, ce n’est qu’un chiffre sur l’écran.'],
-  ['Investir chaque mois', 'Verser la même somme tous les mois lisse les hauts et les bas du marché. Dans Bloom, un versement programmé l’enregistre tout seul chaque mois.'],
+  ['Investir chaque mois', 'Verser la même somme tous les mois lisse les hauts et les bas du marché. Dans lrtfinance, un versement programmé l’enregistre tout seul chaque mois.'],
   ['Cash-flow immobilier', 'Ce qui reste chaque mois une fois le loyer encaissé et le crédit, l’assurance et les charges payés. Positif : le bien s’autofinance.'],
   ['Rentabilité nette', 'Loyers annuels moins les charges, divisés par le prix total (achat, notaire, travaux). Elle se compare d’un bien à l’autre.'],
   ['Diversification', 'Ne pas mettre tous ses œufs dans le même panier : livrets, bourse, immobilier, et à l’intérieur de chacun plusieurs pays et secteurs.'],
@@ -2161,6 +2533,40 @@ const LEXIQUE = [
   ['Effort d’épargne', 'Ce que vous ajoutez chaque mois quand un loyer ne couvre pas tout le crédit. Ce n’est pas perdu : vous remboursez du capital.']
 ];
 
+/* ---------- visite guidée (première utilisation) ---------- */
+const TOUR = [
+  { tab: 'accueil', e: '🌸', t: 'Bienvenue sur lrtfinance !', p: 'Voici une visite en 8 étapes avec un foyer d’exemple. Rien n’est réel : vous pourrez tout effacer ensuite.', li: ['En haut : le patrimoine net du foyer.', 'Les puces « Tout le foyer · prénom » montrent tout au nom d’une seule personne.', 'Le camembert « Où est mon argent ? » : touchez une part pour y aller.'] },
+  { tab: 'actifs', e: '📈', t: 'Vos comptes et placements', p: 'Livrets, assurance vie, PEA, crypto… rangés par familles.', li: ['« + Compte » pour en ajouter un.', 'Dans un PEA ou une assurance vie, ajoutez vos lignes (ETF, actions) avec leur ISIN.', '« Mettre à jour les cours » : tous les cours sur un seul écran.'] },
+  { tab: 'immo', e: '🏡', t: 'Vos biens immobiliers', p: 'Chaque bien a sa carte : valeur, cash-flow, rentabilité et crédit déjà remboursé.', li: ['Vert = le loyer paie tout, rouge = vous complétez.', 'Touchez une carte pour le détail du crédit et des travaux.'] },
+  { tab: 'budget', e: '💰', t: 'Le budget du mois', p: 'Trois onglets : 📊 Mon mois, 🧾 Journal et 💸 Virements.', li: ['Le camembert montre où part l’argent.', 'Touchez une enveloppe pour voir toutes ses dépenses.', 'Le bouton rose « Dépense » (en bas à droite) : une dépense en 3 gestes.'] },
+  { tab: 'foyer', e: '🤝', t: 'Les virements du foyer', p: 'Chaque mois, la liste des virements à faire se recrée toute seule à partir de vos crédits et charges.', li: ['« Notre règle de partage » : par exemple 30 % / 70 %.', 'Chacun touche sa ligne quand son virement est parti ✅.', 'Au début du mois, l’appli vous demande : « avez-vous fait vos virements ? »'] },
+  { tab: 'analyse', e: '🧭', t: 'L’analyse', p: 'Un score de santé du patrimoine et des pistes concrètes.', li: ['« Ma diversification » : familles, pays et secteurs de vos actions.', 'Chaque piste a un bouton « Voir » qui mène au bon endroit.'] },
+  { tab: 'futur', e: '🚀', t: 'Le futur', p: 'Combien vous aurez dans 10 ou 20 ans, et en euros d’aujourd’hui.', li: ['Vos objectifs (voyage, apport, études) avec la somme à mettre de côté chaque mois.'] },
+  { tab: 'reglages', e: '💾', t: 'Vos données, chez vous', p: 'Tout reste sur votre téléphone : rien n’est envoyé sur internet.', li: ['« Exporter » de temps en temps : c’est votre sauvegarde.', 'Prête ? « Tout effacer » puis ajoutez vos vrais comptes. Le guide est toujours ici, dans Réglages.'] }
+];
+function tourView() {
+  const i = U.tour, st = TOUR[i];
+  if (!st) return '';
+  return '<div class="tour-veil" aria-hidden="true"></div><div class="tour" role="dialog" aria-modal="false" aria-labelledby="tour-t"><div class="tour-card">' +
+    '<div class="row"><span class="te" aria-hidden="true">' + st.e + '</span><span class="dots" aria-label="Étape ' + (i + 1) + ' sur ' + TOUR.length + '">' + TOUR.map((x, j) => '<i class="' + (j === i ? 'on' : '') + '"></i>').join('') + '</span></div>' +
+    '<h3 id="tour-t">' + esc(st.t) + '</h3><p>' + esc(st.p) + '</p>' + (st.li ? '<ul>' + st.li.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    '<div class="row"><button type="button" class="btn small ghost" data-action="tour-end">Passer</button><span style="display:flex;gap:6px">' + (i > 0 ? '<button type="button" class="btn small ghost" data-action="tour-go" data-v="' + (i - 1) + '">' + icon('left') + '</button>' : '') +
+    '<button type="button" class="btn small" data-action="' + (i < TOUR.length - 1 ? 'tour-go' : 'tour-end') + '" data-v="' + (i + 1) + '">' + (i < TOUR.length - 1 ? 'Suivant ' + icon('right') : 'C’est parti ! 🎉') + '</button></span></div></div></div>';
+}
+function tourGo(i) {
+  U.tour = i; U.tab = TOUR[i].tab; U.accountId = null; U.propertyId = null; U.budgetView = null; U.bsub = 'mois';
+  render(); window.scrollTo(0, 0);
+}
+function guideCard() {
+  return '<section class="card hello"><h2><span class="e">🎓</span>Bien démarrer en 5 étapes</h2><ol class="steps">' +
+    '<li><span><b>Visitez avec l’exemple.</b> La visite guidée montre chaque onglet avec un foyer fictif.</span></li>' +
+    '<li><span><b>Repartez de zéro.</b> Réglages › « Tout effacer » : vos prénoms sont gardés, les montants fictifs partent.</span></li>' +
+    '<li><span><b>Ajoutez vos comptes</b> (📈 Actifs) puis <b>vos biens et crédits</b> (🏡 Immo), avec la banque où chaque prélèvement passe.</span></li>' +
+    '<li><span><b>Réglez le foyer</b> (🤝) : revenus de chacun, dossiers de charges (mutuelle, box…) et votre règle de partage, par exemple 30 % / 70 %.</span></li>' +
+    '<li><span><b>Chaque mois :</b> « Préparer le mois » dans 💰 Budget, saisissez vos dépenses avec le bouton rose, cochez vos virements. Et exportez une sauvegarde de temps en temps 💾.</span></li></ol>' +
+    '<button class="btn" data-action="tour-start">' + icon('spark') + ' Lancer la visite guidée</button></section>';
+}
+
 function render() {
   const root = $('#app');
   if (!root) return;
@@ -2169,7 +2575,8 @@ function render() {
   let body;
   try { body = tabView(); } catch (e) { console.error(e); body = '<div class="alert">Oups, cet écran a rencontré un problème. Vos données sont intactes. <button class="btn small ghost" data-action="tab" data-tab="accueil">Revenir à l’accueil</button></div>'; }
   root.innerHTML = '<div class="body">' + topView() + '<main class="main" id="main">' + body + '</main></div>' + navView() +
-    '<button type="button" class="fab" data-action="quick" aria-label="Saisir une dépense">' + icon('bag') + '<span>Dépense</span></button>';
+    '<button type="button" class="fab" data-action="quick" aria-label="Saisir une dépense">' + icon('bag') + '<span>Dépense</span></button>' +
+    (U.tour !== null && U.tour !== undefined ? tourView() : '');
   paintSync();
 }
 
@@ -2189,7 +2596,7 @@ function tabView() {
 function topView() {
   const chips = [{ id: 'all', name: 'Tout le foyer' }].concat(S.people).map((p) =>
     '<button type="button" class="chip" data-action="person" data-id="' + esc(p.id) + '" aria-pressed="' + (U.person === p.id) + '">' + (p.color ? '<i class="dot" style="background:' + esc(p.color) + '"></i>' : '') + esc(p.name) + '</button>').join('');
-  return '<header class="top"><div class="top-row"><div class="stack" style="gap:0"><div class="logo"><i aria-hidden="true"></i>Bloom</div><span class="sync" id="sync" aria-live="polite"></span></div>' +
+  return '<header class="top"><div class="top-row"><div class="stack" style="gap:0">' + '<div class="logo"><span class="lm" aria-hidden="true">lrt</span><b>lrt<span>finance</span></b></div>' + '<span class="sync" id="sync" aria-live="polite"></span></div>' +
     '<div class="icons"><button type="button" class="ibtn" data-action="toggle-hide" aria-label="' + (S.settings.hide ? 'Afficher les montants' : 'Masquer les montants') + '">' + icon(S.settings.hide ? 'eyeoff' : 'eye') + '</button>' +
     '<button type="button" class="ibtn" data-action="tab" data-tab="reglages" aria-label="Réglages et sauvegarde">' + icon('menu') + '</button></div></div>' +
     '<div class="chips" role="group" aria-label="Voir le patrimoine de">' + chips + '</div></header>';
@@ -2197,7 +2604,7 @@ function topView() {
 
 function navView() {
   return '<nav class="nav" aria-label="Navigation principale">' + TABS.map((t) =>
-    '<button type="button" data-action="tab" data-tab="' + t.id + '"' + (U.tab === t.id ? ' aria-current="page"' : '') + '>' + icon(t.icon) + '<span>' + t.label + '</span></button>').join('') + '</nav>';
+    '<button type="button" data-action="tab" data-tab="' + t.id + '"' + (U.tab === t.id ? ' aria-current="page"' : '') + (U.tour !== null && U.tour !== undefined && TOUR[U.tour] && TOUR[U.tour].tab === t.id ? ' class="tour-hl"' : '') + '><span class="ne" aria-hidden="true">' + t.e + '</span><span>' + t.label + '</span></button>').join('') + '</nav>';
 }
 
 function seg(action, options, current, label) {
@@ -2224,7 +2631,7 @@ const LEVELS = {
 
 /* ---------------- Bienvenue ---------------- */
 function welcomeView() {
-  return '<div class="welcome"><div class="logo" style="font-size:34px"><i aria-hidden="true"></i>Bloom</div>' +
+  return '<div class="welcome"><div class="logo" style="font-size:34px"><span class="lm" aria-hidden="true" style="width:46px;height:46px;font-size:16px;border-radius:15px">lrt</span><b>lrt<span>finance</span></b></div>' +
     '<h1>Le patrimoine de votre foyer, enfin clair et joli.</h1>' +
     '<p class="muted" style="font-size:15px;line-height:1.6">Comptes, placements, immobilier, budget et projets : tout au même endroit, pour chacun et pour la famille.</p>' +
     '<form id="welcome-form" class="card" style="gap:14px">' +
@@ -2232,9 +2639,10 @@ function welcomeView() {
     '<div class="field"><label for="w_m">Prénom de votre conjoint</label><input id="w_m" name="m" value="' + esc(DEMO_NAMES.m) + '"></div>' +
     '<div class="field"><label for="w_c">Prénom de votre enfant</label><input id="w_c" name="c" value="' + esc(DEMO_NAMES.c) + '"></div>' +
     '<div class="field"><label for="w_cy">Son année de naissance</label><input id="w_cy" name="cy" inputmode="numeric" value="' + (new Date().getFullYear() - 2) + '"></div>' +
-    '<button type="submit" class="btn full" data-mode="demo">Découvrir avec un exemple</button>' +
+    '<button type="submit" class="btn full" data-mode="demo">🎓 Découvrir avec un exemple + visite guidée</button>' +
     '<button type="button" class="btn ghost full" data-action="start-empty">Commencer avec mes vrais chiffres</button>' +
-    '<span class="help muted small">L’exemple contient des montants fictifs pour visiter l’appli. Vous pourrez tout effacer ensuite dans Réglages.</span></form></div>';
+    '<span class="help muted small">L’exemple contient des montants fictifs, avec une visite guidée de 2 minutes. Vous pourrez tout effacer ensuite dans Réglages.</span></form>' +
+    '<section class="card hello"><h2><span class="e">✨</span>Comment ça marche ?</h2><ol class="steps"><li><span>Vous notez vos comptes, vos biens et vos charges <b>une seule fois</b>.</span></li><li><span>Chaque mois, le budget et les <b>virements de chacun</b> (ex. 30 % / 70 %) se préparent tout seuls.</span></li><li><span>L’analyse vous dit si votre argent est <b>bien réparti</b> : familles, pays, secteurs.</span></li></ol><span class="muted small">🔒 Vos données restent sur votre téléphone. Rien n’est envoyé sur internet.</span></section></div>';
 }
 
 /* ---------------- Accueil ---------------- */
@@ -2275,8 +2683,10 @@ function todoCard(now) {
   const others = [];
   if (cov.missing.length && S.budget.months[now]) others.push('<button type="button" class="list-item" data-action="charges-to-budget"><span class="todo-ico">' + icon('wallet') + '</span><span class="grow"><b class="ellip">' + cov.missing.length + ' charge(s) fixe(s) à ajouter au budget</b><span class="muted small">Un geste : touchez ici</span></span><b>' + m(cov.missingTotal) + '</b></button>');
   top.forEach((i) => others.push('<button type="button" class="list-item" data-action="tab" data-tab="analyse"><span class="todo-ico" style="color:' + LEVELS[i.level].color + ';background:' + LEVELS[i.level].soft + '">' + icon('alert') + '</span><span class="grow"><b class="ellip">' + esc(i.title) + '</b><span class="muted small">' + esc(LEVELS[i.level].short) + ' · voir l’analyse</span></span><b>' + esc(i.figure || '') + '</b></button>'));
-  return '<section class="card"><div class="row"><h2>À faire en ' + esc(mname) + '</h2>' + (n ? '<span class="badge ' + (done === n ? 'b-ok' : 'b-warn') + '">' + done + ' / ' + n + ' fait' + (done > 1 ? 's' : '') + '</span>' : '') + '</div>' +
+  const tp = L.personTransfers(tr, S.people);
+  return '<section class="card"><div class="row"><h2><span class="e">✅</span>À faire en ' + esc(mname) + '</h2>' + (n ? '<span class="badge ' + (done === n ? 'b-ok' : 'b-warn') + '">' + done + ' / ' + n + ' fait' + (done > 1 ? 's' : '') + '</span>' : '') + '</div>' +
     (n ? '<div class="bar"><i style="width:' + (done / n * 100).toFixed(1) + '%;background:#2E9C78"></i></div>' +
+      (tp.length ? '<div class="pp">' + tp.map((x) => '<span><i class="dot" style="background:' + esc(person(x.id).color) + '"></i>' + esc(person(x.id).name) + ' vire ' + esc(money(x.total)) + ' ' + (x.done ? '✅' : '⏳ ' + x.paidCount + '/' + x.items.length) + '</span>').join('') + '<button class="btn small ghost" data-action="tab" data-tab="foyer">Chacun coche ›</button></div>' : '') +
       '<div class="todo-list">' + rows + '</div>' +
       '<div class="row wrap"><span class="muted small" style="flex:1;min-width:180px">La liste se recrée chaque mois à partir de vos charges (Immo et Foyer). Touchez une ligne pour changer un montant, retirer ou ajouter quelque chose ce mois-ci.</span><button class="btn small ghost" data-action="add-extra" data-month="' + now + '">' + icon('plus') + ' Ajouter</button></div>'
       : '<span class="muted">Ajoutez vos crédits (Immo) et vos charges (Foyer) avec la banque où ils sont prélevés : la liste des virements du mois se remplira toute seule.</span>') +
@@ -2305,7 +2715,7 @@ function accueilView() {
   if (U.person === 'all' && S.people.length) {
     const rows = S.people.map((p) => ({ p, v: L.patrimony(S, { person: p.id, withRE: U.withRE, now })[U.view === 'net' ? 'net' : 'gross'] }));
     const max = Math.max.apply(null, rows.map((r) => Math.abs(r.v)).concat([1]));
-    perPerson = '<section class="card"><h2>Chacun son patrimoine</h2><p class="muted" style="margin:0">Les biens communs sont répartis selon la part de chacun. Touchez un prénom pour tout voir à son nom.</p>' + rows.map((r) =>
+    perPerson = '<section class="card"><h2><span class="e">👭</span>Chacun son patrimoine</h2><p class="muted" style="margin:0">Les biens communs sont répartis selon la part de chacun. Touchez un prénom pour tout voir à son nom.</p>' + rows.map((r) =>
       '<button type="button" class="stack plain" data-action="person" data-id="' + esc(r.p.id) + '"><span class="row small"><span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><i class="dot" style="background:' + esc(r.p.color) + '"></i>' + esc(r.p.name) + '</span><b style="font-size:14px">' + m(r.v) + '</b></span>' +
       '<span class="bar"><i style="width:' + Math.max(2, Math.abs(r.v) / max * 100).toFixed(1) + '%;background:' + esc(r.p.color) + '"></i></span></button>').join('') + '</section>';
   }
@@ -2322,15 +2732,16 @@ function accueilView() {
     '<div class="tile t-lilac"><span>Placements financiers</span><b>' + m(pat.financial) + '</b></div>' +
     '<div class="tile t-gold"><span>Somme investie</span><b>' + m(pat.invested) + '</b></div></div>' +
 
+    (!S.settings.tourDone ? '<section class="card hello"><div class="row" style="align-items:flex-start"><span class="stack" style="gap:4px"><h2><span class="e">👋</span>Première fois ici ?</h2><span class="muted small">Suivez la visite guidée : 8 étapes, 2 minutes.</span></span><button class="ibtn sm" data-action="hello-close" aria-label="Masquer">' + icon('close') + '</button></div><button class="btn" data-action="tour-start">' + icon('spark') + ' Lancer la visite</button></section>' : '') +
     todoCard(now) +
 
-    '<section class="card"><div class="row"><h2>Où est mon argent ?</h2><span class="muted small">touchez une part</span></div>' +
+    '<section class="card"><div class="row"><h2><span class="e">🍩</span>Où est mon argent ?</h2><span class="muted small">touchez une part</span></div>' +
     '<div class="repart"><div class="repart-donut">' + donut(segs, money(totalCls), U.withRE ? 'actifs bruts' : 'hors immo', 200, 'goto-class') + '</div>' +
     '<div class="repart-list">' + segs.filter((s) => s.value > 0).map((s) => '<button type="button" class="list-item" data-action="goto-class" data-v="' + esc(s.key) + '">' + emo(s.f) + '<span class="grow"><b class="ellip">' + esc(s.label) + '</b><span class="muted small">' + pct(totalCls ? s.value / totalCls * 100 : 0) + ' du total</span></span><b>' + m(s.value) + '</b>' + icon('right') + '</button>').join('') + '</div></div>' +
     '<div class="row"><span class="muted">Score de diversification</span><b>' + div + ' / 100</b></div><div class="bar"><i style="width:' + div + '%;background:#7E5BC4"></i></div>' +
     '<span class="muted small">' + (div >= 60 ? 'Beau mélange : vos œufs sont dans plusieurs paniers.' : div >= 35 ? 'Correct, mais une grande partie repose sur une seule famille de placements.' : 'Très concentré : l’onglet Analyse propose des pistes.') + '</span></section>' +
 
-    '<div class="row" style="margin-top:6px"><h2>Évolution</h2>' + '</div>' + seg('range', [['1m', '1 mois'], ['3m', '3 mois'], ['6m', '6 mois'], ['1a', '1 an'], ['all', 'Tout']], U.range, 'Période') +
+    '<div class="row" style="margin-top:6px"><h2><span class="e">📉</span>Évolution</h2>' + '</div>' + seg('range', [['1m', '1 mois'], ['3m', '3 mois'], ['6m', '6 mois'], ['1a', '1 an'], ['all', 'Tout']], U.range, 'Période') +
     '<div class="cols">' + CHARTS.map(historyChart).join('') + '</div>' +
 
     perPerson +
@@ -2339,7 +2750,7 @@ function accueilView() {
     '<div class="grid2"><div class="tile t-mint"><span>Revenus</span><b>' + m(mst.income) + '</b></div><div class="tile t-rose"><span>Dépenses</span><b>' + m(mst.expenses) + '</b></div>' +
     '<div class="tile t-lilac"><span>Épargne placée</span><b>' + m(mst.savings) + '</b></div><div class="tile t-gold"><span>Taux d’épargne</span><b>' + pct(mst.savingsRate) + '</b></div></div></section>' +
 
-    '<section class="card"><h2>Mes réussites</h2><p class="muted small" style="margin:0">Elles se débloquent toutes seules à partir de vos chiffres : rien à cocher.</p><div class="badges">' + bdg.map((b) => '<div class="bdg' + (b.done ? ' on' : '') + '">' + icon(b.done ? 'star' : 'check') + '<span>' + esc(b.label) + '</span></div>').join('') + '</div></section>' +
+    '<section class="card"><h2><span class="e">🏆</span>Mes réussites</h2><p class="muted small" style="margin:0">Elles se débloquent toutes seules à partir de vos chiffres : rien à cocher.</p><div class="badges">' + bdg.map((b) => '<div class="bdg' + (b.done ? ' on' : '') + '">' + icon(b.done ? 'star' : 'check') + '<span>' + esc(b.label) + '</span></div>').join('') + '</div></section>' +
     tipCard();
 }
 
@@ -2426,29 +2837,80 @@ function accountDetail() {
         : '<div class="empty">Ajoutez vos actions, ETF ou cryptos une par une, ou collez-les toutes d’un coup depuis un tableau.</div>') + '</section>' : '') +
     '<section class="card"><div class="row"><h2>Versements programmés</h2><button class="btn small ghost" data-action="add-plan">' + icon('plus') + ' Programmer</button></div>' +
     (plans.length ? plans.map((pl) => { const pos = (a.positions || []).find((p) => p.id === pl.positionId); return '<button type="button" class="list-item" data-action="edit-plan" data-id="' + esc(pl.id) + '"><span class="todo-ico">' + icon('repeat') + '</span><span class="grow"><b>' + m(L.num(pl.amount)) + ' le ' + esc(pl.day || 1) + ' de chaque mois</b><span class="muted small ellip">' + esc(pos ? 'Achat de ' + pos.name + ' au dernier cours connu' : 'Versement sur le compte') + ' · ' + (pl.active === false ? 'en pause' : pl.last ? 'dernier : ' + esc(monthLabel(pl.last)) : 'à partir de ' + esc(monthLabel(pl.start))) + '</span></span></button>'; }).join('')
-      : '<span class="muted" style="line-height:1.5">Vous achetez la même chose tous les mois ? Programmez-le une fois : Bloom ajoute l’achat chaque mois tout seul (quantité, prix moyen et budget mis à jour). Vous n’avez plus qu’à corriger le cours si besoin.</span>') + '</section>' +
+      : '<span class="muted" style="line-height:1.5">Vous achetez la même chose tous les mois ? Programmez-le une fois : lrtfinance ajoute l’achat chaque mois tout seul (quantité, prix moyen et budget mis à jour). Vous n’avez plus qu’à corriger le cours si besoin.</span>') + '</section>' +
     (fee > 0 ? '<div class="alert">' + icon('alert') + '<span>Avec ' + pct(fee) + ' de frais par an, ce compte vous coûterait environ <b>' + money(feeCost) + '</b> sur 20 ans.</span></div>' : '') +
     (a.note ? '<section class="card flat"><h3>Notes</h3><p class="muted" style="white-space:pre-line;margin:0">' + esc(a.note) + '</p></section>' : '');
 }
 
 /* ---------------- Immo ---------------- */
+const PROP_STYLE = {
+  residence: { e: '🏡', g: 'linear-gradient(135deg,#D94F86,#B34AA8)', c: '#D94F86' },
+  locatif: { e: '🏢', g: 'linear-gradient(135deg,#2E9C78,#3B8FA6)', c: '#2E9C78' },
+  secondaire: { e: '🏖️', g: 'linear-gradient(135deg,#E0965A,#D94F86)', c: '#E0965A' }
+};
+const PROP_COLORS = ['#D94F86', '#2E9C78', '#7E5BC4', '#E0965A', '#5B6BD9', '#E0B341', '#3B8FA6'];
+function meter(label, valueTxt, pctW, color, note) {
+  return '<div class="meter"><div class="row"><b>' + label + '</b><span>' + valueTxt + '</span></div><div class="trk"><i style="width:' + Math.max(0, Math.min(100, pctW)).toFixed(1) + '%;background:' + color + '"></i></div>' + (note ? '<span class="muted small">' + note + '</span>' : '') + '</div>';
+}
+function propCard(p, now) {
+  const s = L.propertyStats(p, now), sh = visibleShare(p.owners);
+  const st = PROP_STYLE[p.kind] || PROP_STYLE.residence;
+  const loanAmt = L.num(p.loan && p.loan.amount);
+  const repaid = loanAmt > 0 ? Math.max(0, Math.min(100, (loanAmt - s.loan.crd) / loanAmt * 100)) : null;
+  const loc = p.kind === 'locatif';
+  const cf = s.cashflow * sh;
+  const kpi = (cls, label, val, em) => '<div class="kpi ' + cls + '"><span>' + label + '</span><b>' + val + '</b>' + (em ? '<em>' + em + '</em>' : '') + '</div>';
+  const kp = loc
+    ? kpi(cf >= 0 ? 'k-good' : 'k-bad', (cf >= 0 ? '😊' : '😬') + ' Cash-flow / mois', ms(cf), cf >= 0 ? 'le loyer paie tout' : 'vous complétez chaque mois') +
+      kpi('k-lilac', '📊 Rentabilité nette', pct(s.netYield), 'brute ' + pct(s.grossYield))
+    : kpi('k-bad', '💸 Coût / mois', m(s.monthlyOut * sh), 'crédit, assurance, charges') +
+      kpi('k-lilac', '📈 Plus-value', ms(s.plusValue * sh), 'si vendu aujourd’hui');
+  const kp2 = kpi('k-gold', '💎 Valeur', m(s.value * sh), sh < 1 ? 'votre part ' + pct(sh * 100) : 'bien entier') + kpi('k-good', '🔑 À vous (net de crédit)', m(s.equity * sh), '');
+  const outs = [[s.loan.payment, '#D94F86', 'Crédit'], [s.loan.insurance, '#7E5BC4', 'Assurance'], [s.chargesMonthly, '#F4A68B', 'Charges']].filter((x) => x[0] > 0.5);
+  const outT = L.sum(outs, (x) => x[0]);
+  const maxF = Math.max(s.rentEff, outT, 1);
+  const flow = loc && (s.rentEff || outT)
+    ? '<div class="stack" style="gap:6px"><div class="row small"><b>💚 Entrées · loyer</b><b class="pos">' + esc(money(s.rentEff * sh)) + '</b></div><div class="flow"><i style="width:' + (s.rentEff / maxF * 100).toFixed(1) + '%;background:#2E9C78"></i></div>' +
+      '<div class="row small"><b>❤️ Sorties</b><b class="neg">' + esc(money(outT * sh)) + '</b></div><div class="flow">' + outs.map((x) => '<i title="' + esc(x[2]) + '" style="width:' + (x[0] / maxF * 100).toFixed(1) + '%;background:' + x[1] + '"></i>').join('') + '</div>' +
+      '<div class="pp">' + outs.map((x) => '<span><i class="dot" style="background:' + x[1] + '"></i>' + esc(x[2]) + ' ' + esc(money(x[0] * sh)) + '</span>').join('') + '</div></div>'
+    : '';
+  const yields = loc ? meter('Rentabilité brute', pct(s.grossYield), s.grossYield * 10, '#7E5BC4') + meter('Rentabilité nette', pct(s.netYield), s.netYield * 10, '#2E9C78', 'Barre pleine = 10 % par an') : '';
+  const loanM = repaid !== null ? meter('🏦 Crédit remboursé', pct(repaid), repaid, 'linear-gradient(90deg,#2E9C78,#7FCFAF)', 'Reste ' + esc(money(s.loan.crd * sh)) + (s.loan.endKey ? ' · fini en ' + esc(monthLabel(s.loan.endKey)) : '')) : '<span class="badge b-ok" style="align-self:flex-start">✨ Pas de crédit</span>';
+  return '<article class="card pcard" data-action="open-property" data-id="' + esc(p.id) + '" role="button" tabindex="0" aria-label="Voir le détail de ' + esc(p.name) + '">' +
+    '<div class="band" style="background:' + st.g + '"><span class="emo big">' + st.e + '</span><span class="stack" style="gap:1px;min-width:0;flex:1"><h3 class="ellip">' + esc(p.name) + '</h3><small>' + esc(kindLabel(p.kind)) + ' · ' + esc(ownersLabel(p.owners)) + '</small></span>' + (s.works.plannedTotal ? '<span class="badge" style="background:#fff;color:#9A4E0B">🛠️ travaux</span>' : '') + '</div>' +
+    '<div class="kpis">' + kp + kp2 + '</div>' + flow + yields + loanM +
+    '<span class="go">Voir le détail ' + icon('right') + '</span></article>';
+}
 function immoView() {
   const now = nowKey();
   const props = S.properties.filter((p) => U.person === 'all' || visibleShare(p.owners) > 0);
   let tv = 0, tc = 0, tcf = 0;
-  const cards = props.map((p) => {
+  const rows = props.map((p, i) => {
     const s = L.propertyStats(p, now), sh = visibleShare(p.owners);
     tv += s.value * sh; tc += s.loan.crd * sh; tcf += s.cashflow * sh;
-    return '<button type="button" class="list-item" data-action="open-property" data-id="' + esc(p.id) + '"><span class="acc-color" style="background:' + (p.kind === 'locatif' ? '#2E9C78' : '#D94F86') + '"></span>' +
-      '<span class="grow"><b class="ellip" style="font-size:15px">' + esc(p.name) + '</b><span class="muted small ellip">' + esc(kindLabel(p.kind)) + ' · ' + esc(ownersLabel(p.owners)) + (s.works.plannedTotal ? ' · travaux à prévoir' : '') + '</span></span>' +
-      '<span class="end"><b>' + m(s.value * sh) + '</b><span class="small">' + (p.kind === 'locatif' ? 'cash-flow ' + ms(s.cashflow * sh) : 'sortie ' + m(s.monthlyOut * sh) + '/mois') + '</span></span></button>';
-  }).join('');
+    return { p, s, sh, color: (PROP_STYLE[p.kind] && i < 3 && props.filter((q) => q.kind === p.kind).length === 1) ? PROP_STYLE[p.kind].c : PROP_COLORS[i % PROP_COLORS.length] };
+  });
   const debts = S.debts.filter((d) => U.person === 'all' || visibleShare(d.owners) > 0);
-  return '<div class="row"><h1>Immobilier</h1><button class="btn" data-action="add-property">' + icon('plus') + ' Bien</button></div>' +
-    (props.length ? '<section class="card dark"><span class="muted">Valeur ' + esc(whoLabel()) + '</span><div class="big">' + m(tv) + '</div><div class="small">Reste à rembourser ' + m(tc) + ' · Net ' + m(tv - tc) + '</div><div class="small">Cash-flow mensuel total ' + ms(tcf) + '</div></section>' +
-      '<section class="card"><h2>Mes biens</h2><div>' + cards + '</div></section>' : '<div class="empty">Ajoutez votre résidence principale ou un investissement locatif : crédit, apport, assurance, charges, travaux… on calcule le cash-flow, la rentabilité et ce qu’il reste à rembourser.<button class="btn" data-action="add-property">Ajouter un bien</button></div>') +
-    '<section class="card"><div class="row"><h2>Autres crédits</h2><button class="btn small ghost" data-action="add-debt">' + icon('plus') + ' Crédit</button></div>' +
-    (debts.length ? debts.map((d) => { const st = L.loanStatus(d, now); return '<button type="button" class="list-item" data-action="edit-debt" data-id="' + esc(d.id) + '"><span class="grow"><b>' + esc(d.name) + '</b><span class="muted small">' + esc(ownersLabel(d.owners)) + ' · ' + pct(L.num(d.rate)) + ' · fin ' + esc(st.endKey ? monthLabel(st.endKey) : '—') + '</span></span><span class="end"><b>' + m(st.total) + '/mois</b><span class="muted small">reste ' + m(st.crd) + '</span></span></button>'; }).join('') : '<span class="muted">Crédit auto, prêt étudiant, crédit conso… ils sont déduits du patrimoine net et repris dans les charges du foyer.</span>') + '</section>';
+  const segs = rows.map((r) => ({ key: r.p.id, label: r.p.name, value: r.s.value * r.sh, color: r.color }));
+  const hero = props.length ? '<section class="card dark"><div class="repart"><div class="repart-donut">' + donut(segs, money(tv), 'valeur totale', 170, 'open-property', true) + '</div>' +
+    '<div class="stack" style="gap:8px;width:100%"><span class="muted">Immobilier ' + esc(whoLabel()) + '</span><div class="big" style="font-size:36px">' + m(tv - tc) + '</div><span class="small muted">net de crédit · valeur ' + m(tv) + ' · reste dû ' + m(tc) + '</span>' +
+    '<span class="badge" style="align-self:flex-start;font-size:13px;padding:6px 12px;background:' + (tcf >= 0 ? '#D6F0E5' : '#FCDCE8') + ';color:' + (tcf >= 0 ? '#1F6E54' : '#A3233A') + '">Cash-flow total ' + esc((tcf >= 0 ? '+ ' : '− ') + money(Math.abs(tcf))) + ' / mois</span>' +
+    '<div class="legend2">' + rows.map((r) => '<button type="button" data-action="open-property" data-id="' + esc(r.p.id) + '" style="color:#fff;border-color:rgba(255,255,255,.15)"><i class="dot" style="background:' + r.color + '"></i><span class="grow ellip">' + esc(r.p.name) + '</span><b>' + m(r.s.value * r.sh) + '</b></button>').join('') + '</div></div></div></section>' : '';
+  const locs = rows.filter((r) => r.p.kind === 'locatif' || rows.length > 1);
+  const maxCf = Math.max.apply(null, locs.map((r) => Math.abs(r.s.cashflow * r.sh)).concat([1]));
+  const maxY = Math.max.apply(null, rows.map((r) => r.s.netYield).concat([1]));
+  const compare = locs.length > 1 ? '<section class="card"><h2><span class="e">⚖️</span>Comparer mes biens</h2><p class="muted small" style="margin:0">À gauche du trait : le bien vous coûte chaque mois. À droite : il vous rapporte.</p>' +
+    rows.map((r) => {
+      const cf = r.s.cashflow * r.sh, w = Math.abs(cf) / maxCf * 100;
+      return '<div class="stack" style="gap:4px;padding:8px 0;border-top:1.5px solid var(--line)"><div class="row"><b class="ellip">' + (PROP_STYLE[r.p.kind] || PROP_STYLE.residence).e + ' ' + esc(r.p.name) + '</b><b class="' + (cf >= 0 ? 'pos' : 'neg') + '">' + esc((cf >= 0 ? '+ ' : '− ') + money(Math.abs(cf))) + '/mois</b></div>' +
+        '<div class="dvbar"><span class="neg-side">' + (cf < 0 ? '<i style="width:' + w.toFixed(1) + '%;background:#D23A4F"></i>' : '') + '</span><span class="pos-side">' + (cf >= 0 ? '<i style="width:' + w.toFixed(1) + '%;background:#2E9C78"></i>' : '') + '</span></div>' +
+        (r.p.kind === 'locatif' ? '<div class="row small"><span class="muted">Rentabilité nette</span><b>' + pct(r.s.netYield) + '</b></div><div class="flow" style="height:10px"><i style="width:' + (r.s.netYield / maxY * 100).toFixed(1) + '%;background:#7E5BC4"></i></div>' : '<span class="muted small">Résidence : pas de loyer, c’est le coût du logement</span>') + '</div>';
+    }).join('') + '</section>' : '';
+  return '<div class="row"><h1><span class="e">🏡</span>Immobilier</h1><button class="btn" data-action="add-property">' + icon('plus') + ' Bien</button></div>' +
+    (props.length ? hero + '<div class="pgrid">' + rows.map((r) => propCard(r.p, now)).join('') + '</div>' + compare
+      : '<div class="empty">🏡 Ajoutez votre résidence principale ou un investissement locatif : crédit, apport, assurance, charges, travaux… on calcule le cash-flow, la rentabilité et ce qu’il reste à rembourser.<button class="btn" data-action="add-property">Ajouter un bien</button></div>') +
+    '<section class="card"><div class="row"><h2><span class="e">💳</span>Autres crédits</h2><button class="btn small ghost" data-action="add-debt">' + icon('plus') + ' Crédit</button></div>' +
+    (debts.length ? debts.map((d) => { const st = L.loanStatus(d, now); const done = L.num(d.amount) > 0 ? (L.num(d.amount) - st.crd) / L.num(d.amount) * 100 : 0; return '<button type="button" class="list-item" data-action="edit-debt" data-id="' + esc(d.id) + '" style="flex-wrap:wrap"><span class="grow"><b>' + esc(d.name) + '</b><span class="muted small">' + esc(ownersLabel(d.owners)) + ' · ' + pct(L.num(d.rate)) + ' · fin ' + esc(st.endKey ? monthLabel(st.endKey) : '—') + '</span></span><span class="end"><b>' + m(st.total) + '/mois</b><span class="muted small">reste ' + m(st.crd) + '</span></span><span class="flow" style="width:100%;height:8px"><i style="width:' + done.toFixed(1) + '%;background:#2E9C78"></i></span></button>'; }).join('') : '<span class="muted">Crédit auto, prêt étudiant, crédit conso… ils sont déduits du patrimoine net et repris dans les charges du foyer.</span>') + '</section>';
 }
 function kindLabel(k) { return { locatif: 'Investissement locatif', residence: 'Résidence principale', secondaire: 'Résidence secondaire' }[k] || 'Bien'; }
 const RED = '#D23A4F', GREEN = '#2E9C78';
@@ -2522,18 +2984,43 @@ function propertyDetail() {
 /* ---------------- Budget ---------------- */
 function catName(id) { const c = S.budget.categories.find((x) => x.id === id); return c ? c.name : 'Sans catégorie'; }
 const STATUS = { ok: ['#2E9C78', 'Dans le budget'], warn: ['#E08A1E', 'Bientôt au plafond'], over: ['#D23A4F', 'Dépassé'], nolimit: ['#9A8592', 'Sans plafond'], none: ['#D9C6CF', '—'] };
+const CAT_EMOJI = { log: '🏠', cou: '🛒', tra: '🚗', enf: '🧸', san: '💊', sho: '👗', sor: '🍽️', abo: '📺', voy: '✈️', div: '✨', epa: '🌱' };
+const CAT_COLORS = ['#D94F86', '#7E5BC4', '#F4A68B', '#2E9C78', '#E0B341', '#5B6BD9', '#B07CD8', '#3B8FA6', '#E07045', '#8FA3B8', '#9FC46B', '#C9A227'];
+function catEmoji(c) {
+  if (!c) return '❔';
+  if (c.emoji) return c.emoji;
+  if (CAT_EMOJI[c.id]) return CAT_EMOJI[c.id];
+  const n = String(c.name || '').toLowerCase();
+  const g = [[/loge|loyer|maison/, '🏠'], [/course|aliment|super/, '🛒'], [/transp|voiture|auto|essence/, '🚗'], [/enfant|bébé|bebe/, '🧸'], [/sant|pharma|médec/, '💊'], [/shop|vêt|beaut/, '👗'], [/resto|sortie|bar/, '🍽️'], [/abonn|netflix|box/, '📺'], [/voyage|vacance|week/, '✈️'], [/épargne|epargne|placement/, '🌱'], [/cadeau/, '🎁'], [/sport|gym/, '🏋️'], [/animal|chat|chien/, '🐾'], [/impôt|impot|taxe/, '🧾']];
+  const f = g.find((x) => x[0].test(n));
+  return f ? f[1] : '✨';
+}
+function catColor(c) { const i = S.budget.categories.findIndex((x) => x.id === (c && c.id)); return CAT_COLORS[(i < 0 ? 0 : i) % CAT_COLORS.length]; }
+function ringSvg(pctV, color, size, label) {
+  const sz = size || 46, r = sz / 2 - 5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pctV));
+  return '<svg class="ring" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" aria-hidden="true"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="#F3E3EA" stroke-width="6"/><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + sz / 2 + ' ' + sz / 2 + ')"/><text x="' + sz / 2 + '" y="' + (sz / 2 + 4) + '" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="' + (sz > 50 ? 13 : 11) + '" font-weight="700" fill="#3B2A33">' + esc(label === undefined ? Math.round(pctV) + '%' : label) + '</text></svg>';
+}
+function monthNav() {
+  return '<div class="monthnav"><button class="ibtn" data-action="month" data-d="-1" aria-label="Mois précédent">' + icon('left') + '</button><h2>🗓️ ' + esc(monthLabel(U.month)) + '</h2><button class="ibtn" data-action="month" data-d="1" aria-label="Mois suivant">' + icon('right') + '</button></div>';
+}
+function budgetTabs() {
+  const t = U.bsub || 'mois';
+  return '<div class="subtabs" role="group" aria-label="Partie du budget">' + [['mois', '📊', 'Mon mois'], ['journal', '🧾', 'Journal'], ['virements', '💸', 'Virements']].map((x) =>
+    '<button type="button" data-action="bsub" data-v="' + x[0] + '" aria-pressed="' + (t === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>').join('') + '</div>';
+}
 function budgetView() {
   const key = U.month;
   const month = S.budget.months[key];
   const prevKey = L.addMonths(key, -1);
-  const nav = '<div class="row card" style="padding:6px;flex-direction:row"><button class="ibtn" style="border:0" data-action="month" data-d="-1" aria-label="Mois précédent">' + icon('left') + '</button><h2>' + esc(monthLabel(key)) + '</h2><button class="ibtn" style="border:0" data-action="month" data-d="1" aria-label="Mois suivant">' + icon('right') + '</button></div>';
-  const tools = '<div class="chips"><button class="chip" data-action="dup-month">' + icon('copy') + ' Dupliquer un mois</button><button class="chip" data-action="budget-cats">Catégories &amp; plafonds</button></div>';
-  const head = '<div class="row"><h1>Budget</h1><button class="btn" data-action="quick">' + icon('bag') + ' Saisie rapide</button></div>';
+  const head = '<div class="row"><h1><span class="e">💰</span>Budget</h1><button class="btn" data-action="quick">' + icon('bag') + ' Dépense</button></div>';
+  const tools = '<div class="chips"><button class="chip" data-action="dup-month">' + icon('copy') + ' Dupliquer un mois</button><button class="chip" data-action="budget-cats">🎯 Catégories &amp; plafonds</button></div>';
+  if (U.bsub === 'virements') return head + budgetTabs() + monthNav() + transfersBlock(key, 'budget');
   if (!month) {
-    return head + nav + '<div class="empty"><b style="color:var(--ink)">Ce mois n’est pas encore préparé.</b>' +
-      '<button class="btn" data-action="prepare-month">Préparer automatiquement</button><span class="small">Revenus' + (S.budget.months[prevKey] ? ' et plafonds de ' + esc(monthLabel(prevKey)) : '') + ' + charges fixes du foyer (crédits, abonnements…)</span>' +
+    return head + budgetTabs() + monthNav() + '<div class="empty"><b style="color:var(--ink);font-size:16px">🌱 Ce mois n’est pas encore préparé.</b>' +
+      '<button class="btn" data-action="prepare-month">✨ Préparer automatiquement</button><span class="small">Revenus' + (S.budget.months[prevKey] ? ' et plafonds de ' + esc(monthLabel(prevKey)) : '') + ' + charges fixes du foyer (crédits, abonnements…)</span>' +
       '<button class="btn ghost" data-action="create-month">Commencer un mois vide</button></div>' + tools;
   }
+  if (U.bsub === 'journal') return head + budgetTabs() + monthNav() + journalBlock(key, month);
   const st = L.monthStats(S.budget, key);
   const expCats = st.cats.filter((c) => c.kind !== 'epargne');
   const over = expCats.filter((c) => c.status === 'over');
@@ -2542,6 +3029,57 @@ function budgetView() {
   const cov = L.chargesCoverage(S, key);
   const totPct = st.targetExpenses > 0 ? st.expenses / st.targetExpenses * 100 : 0;
   const totStatus = st.targetExpenses <= 0 ? 'nolimit' : totPct > 100 ? 'over' : totPct >= 90 ? 'warn' : 'ok';
+  const goal = L.num(S.budget.savingsGoalPct);
+  const elapsed = key === nowKey() ? new Date().getDate() / L.daysInMonth(key) * 100 : key < nowKey() ? 100 : 0;
+  const left = st.targetExpenses - st.expenses;
+  const spentCats = expCats.filter((c) => c.spent > 0).sort((a, b) => b.spent - a.spent);
+  const segs = spentCats.map((c) => ({ key: c.id, label: c.name, value: c.spent, color: catColor(c) }));
+  const tp = L.transferProgress(S, key);
+
+  const hero = '<section class="card dark"><div class="row"><span class="muted">' + (st.targetExpenses > 0 ? (left >= 0 ? 'Il reste à dépenser ce mois-ci' : 'Budget dépassé de') : 'Dépensé ce mois-ci') + '</span><span class="badge" style="background:' + STATUS[totStatus][0] + ';color:#fff">' + esc(STATUS[totStatus][1]) + '</span></div>' +
+    '<div class="big">' + m(st.targetExpenses > 0 ? Math.abs(left) : st.expenses) + '</div>' +
+    (st.targetExpenses > 0 ? '<div class="gauge" style="background:rgba(255,255,255,.18)"><i style="width:' + Math.min(100, totPct).toFixed(1) + '%;background:' + STATUS[totStatus][0] + '"></i>' + (elapsed > 0 && elapsed < 100 ? '<em style="left:' + elapsed.toFixed(1) + '%;background:#fff" title="Aujourd’hui"></em>' : '') + '</div>' +
+      '<span class="small muted">Dépensé ' + m(st.expenses) + ' sur ' + m(st.targetExpenses) + ' prévus (' + pct(totPct) + ')' + (elapsed > 0 && elapsed < 100 ? ' · le trait blanc = aujourd’hui (' + Math.round(elapsed) + ' % du mois)' : '') + '</span>' : '') +
+    '<div class="grid2 g4"><div class="tile t-mint"><span>💚 Revenus</span><b>' + m(st.income) + '</b></div><div class="tile t-rose"><span>🛍️ Dépenses</span><b>' + m(st.expenses) + '</b></div><div class="tile t-lilac"><span>🌱 Épargne placée</span><b>' + m(st.savings) + '</b></div><div class="tile t-gold"><span>🏦 Reste sur le compte</span><b>' + m(st.rest) + '</b></div></div></section>';
+
+  const pie = '<section class="card"><div class="row"><h2><span class="e">🍩</span>Où part l’argent ?</h2><span class="muted small">touchez une part</span></div>' +
+    (segs.length ? '<div class="repart"><div class="repart-donut">' + donut(segs, money(st.expenses), 'dépensés', 200, 'cat-sheet') + '</div>' +
+      '<div class="legend2">' + spentCats.map((c) => '<button type="button" data-action="cat-sheet" data-v="' + esc(c.id) + '"><i class="dot" style="background:' + catColor(c) + '"></i><span aria-hidden="true">' + catEmoji(c) + '</span><span class="grow ellip"><b>' + esc(c.name) + '</b></span><span class="pc">' + pct(st.expenses ? c.spent / st.expenses * 100 : 0) + '</span><b>' + m(c.spent) + '</b></button>').join('') + '</div></div>'
+      : '<span class="muted">Pas encore de dépense ce mois-ci. Touchez « Dépense » pour en saisir une.</span>') + '</section>';
+
+  const envs = '<section class="card"><div class="row"><h2><span class="e">🎯</span>Mes enveloppes</h2><button class="btn small ghost" data-action="budget-cats">Plafonds</button></div><p class="muted small" style="margin:0">Une enveloppe par poste. Touchez-en une pour voir le détail de ses dépenses.</p>' +
+    '<div class="envs">' + expCats.filter((c) => c.target || c.spent).sort((a, b) => (b.target ? b.spent / b.target : 0) - (a.target ? a.spent / a.target : 0)).map((c) => {
+      const col = STATUS[c.status][0];
+      return '<button type="button" class="env ' + esc(c.status) + '" data-action="cat-sheet" data-v="' + esc(c.id) + '"><span class="top-l"><span class="emo" style="background:' + catColor(c) + '22">' + catEmoji(c) + '</span>' + (c.target ? ringSvg(c.pct, col, 44) : '<span class="badge b-none">libre</span>') + '</span>' +
+        '<b class="n">' + esc(c.name) + '</b><span class="amt-l amt" style="color:' + col + '">' + esc(money(c.spent)) + '</span><span class="muted small">' + (c.target ? (c.spent <= c.target ? 'reste ' + esc(money(c.target - c.spent)) : 'dépassé de ' + esc(money(c.spent - c.target))) + ' / ' + esc(money(c.target)) : 'sans plafond') + '</span></button>';
+    }).join('') + '</div>' +
+    '<div class="legend"><span><i class="dot" style="background:#2E9C78"></i>Moins de 90 %</span><span><i class="dot" style="background:#E08A1E"></i>90 à 100 %</span><span><i class="dot" style="background:#D23A4F"></i>Dépassé</span><span><i class="dot" style="background:#9A8592"></i>Sans plafond</span></div></section>';
+
+  const vir = tp.lines ? '<section class="card"><div class="row"><h2><span class="e">💸</span>Virements du mois</h2><span class="badge ' + (tp.left ? 'b-warn' : 'b-ok') + '">' + (tp.left ? tp.left + ' à faire' : 'tout est fait ✓') + '</span></div>' +
+    '<div class="pp">' + tp.persons.map((pp) => '<span><i class="dot" style="background:' + esc(person(pp.id).color) + '"></i>' + esc(person(pp.id).name) + ' ' + esc(money(pp.total)) + ' ' + (pp.done ? '✅' : '⏳ ' + pp.paidCount + '/' + pp.items.length) + '</span>').join('') + '</div>' +
+    '<button class="btn small ghost" data-action="bsub" data-v="virements">Voir et cocher les virements ' + icon('right') + '</button></section>' : '';
+
+  const savingsSegs = [{ key: 'd', label: 'Dépenses', value: st.expenses, color: '#D94F86' }, { key: 's', label: 'Épargne', value: st.savings, color: '#7E5BC4' }, { key: 'r', label: 'Reste', value: Math.max(0, st.rest), color: '#2E9C78' }];
+  const tot = Math.max(st.income, st.expenses + st.savings, 1);
+
+  return head + budgetTabs() + monthNav() +
+    over.map((c) => '<div class="alert danger" role="alert">' + icon('alert') + '<span>' + catEmoji(c) + ' <b>' + esc(c.name) + '</b> : plafond dépassé de ' + money(c.spent - c.target) + '</span></div>').join('') +
+    hero + pie + envs + vir +
+    '<section class="card"><div class="row"><h2><span class="e">📌</span>Charges fixes du foyer</h2><b>' + m(cov.dueTotal) + '</b></div>' +
+    (cov.missing.length ? '<div class="alert">' + icon('alert') + '<span>' + cov.missing.length + ' charge(s) de ce mois ne sont pas encore dans le budget : ' + esc(cov.missing.slice(0, 3).map((l) => l.label).join(', ')) + (cov.missing.length > 3 ? '…' : '') + '</span></div><button class="btn" data-action="charges-to-budget">' + icon('plus') + ' Les ajouter (' + money(cov.missingTotal) + ')</button>'
+      : '<div class="alert good">' + icon('check') + '<span>Les ' + cov.dueCount + ' charges du foyer de ce mois (crédits, assurances, abonnements…) sont dans le budget.</span></div>') + '</section>' +
+    '<section class="card"><div class="row"><h2><span class="e">💚</span>Revenus</h2><button class="btn small ghost" data-action="add-income">' + icon('plus') + ' Revenu</button></div>' +
+    (month.incomes.length ? month.incomes.map((i) => '<button type="button" class="list-item" data-action="edit-income" data-id="' + esc(i.id) + '"><span class="avatar" style="width:34px;height:34px;font-size:14px;background:' + esc(person(i.person).color) + '">' + esc(person(i.person).name.slice(0, 1)) + '</span><span class="grow"><b>' + esc(i.label) + '</b><span class="muted small">' + esc(person(i.person).name) + '</span></span><b class="pos">' + m(L.num(i.amount)) + '</b></button>').join('') : '<span class="muted">Salaires, allocations, loyers perçus…</span>') + '</section>' +
+    '<div class="cols"><section class="card"><div class="row"><h2><span class="e">🐷</span>Taux d’épargne</h2><span class="badge ' + (st.goalReached ? 'b-ok' : 'b-warn') + '">' + (goal ? (st.goalReached ? 'Objectif ' + goal + ' % atteint 🎉' : 'Objectif ' + goal + ' %') : '') + '</span></div>' +
+    '<div class="repart"><div class="repart-donut">' + donut(savingsSegs, pct(st.savingsRate), 'épargnés', 160) + '</div><div class="legend2" style="pointer-events:none">' + savingsSegs.map((x) => '<button type="button" tabindex="-1"><i class="dot" style="background:' + x.color + '"></i><span class="grow">' + x.label + '</span><span class="pc">' + pct(x.value / tot * 100) + '</span><b>' + m(x.value) + '</b></button>').join('') + '</div></div></section>' +
+    '<section class="card"><h2><span class="e">📅</span>Année ' + year + '</h2>' + barPairs(ys.map((y) => ({ label: monthShort(y.key).slice(0, 3), a: y.income, b: y.expenses, dim: !y.has, colorB: y.has && y.income && y.expenses > y.income ? '#D23A4F' : null })), { aria: 'Revenus et dépenses par mois', cols: true }) +
+    '<div class="legend"><span><i class="dot" style="background:#2E9C78"></i>Revenus</span><span><i class="dot" style="background:#D94F86"></i>Dépenses</span><span><i class="dot" style="background:#D23A4F"></i>Mois dépensé &gt; gagné</span></div></section></div>' + tools;
+}
+
+/* Le journal, à part : toutes les opérations du mois, filtrables */
+function journalBlock(key, month) {
+  const st = L.monthStats(S.budget, key);
+  const expCats = st.cats.filter((c) => c.kind !== 'epargne');
   const q = (U.jsearch || '').toLowerCase();
   const ops = month.ops.slice().filter((o) => {
     if (q && (o.label + ' ' + catName(o.cat)).toLowerCase().indexOf(q) < 0) return false;
@@ -2553,57 +3091,47 @@ function budgetView() {
   }).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const byDay = {};
   ops.forEach((o) => { (byDay[o.date] = byDay[o.date] || []).push(o); });
-  const goal = L.num(S.budget.savingsGoalPct);
-  const tot = Math.max(st.income, st.expenses + st.savings, 1);
-  const elapsed = key === nowKey() ? new Date().getDate() / L.daysInMonth(key) * 100 : key < nowKey() ? 100 : 0;
-
-  return head + nav +
-    over.map((c) => '<div class="alert danger" role="alert">' + icon('alert') + '<span><b>' + esc(c.name) + '</b> : plafond dépassé de ' + money(c.spent - c.target) + '</span></div>').join('') +
-
-    '<section class="card pr-card"><div class="row"><h2>Prévu / réel</h2><span class="badge" style="background:' + STATUS[totStatus][0] + '1f;color:' + STATUS[totStatus][0] + '">' + esc(STATUS[totStatus][1]) + '</span></div>' +
-    '<div class="pr-total"><div class="row"><span class="muted">Dépensé</span><span class="muted">Prévu ' + m(st.targetExpenses) + '</span></div><div class="pr-big" style="color:' + STATUS[totStatus][0] + '">' + m(st.expenses) + ' <small>' + (st.targetExpenses ? pct(totPct) : '') + '</small></div>' +
-    '<div class="gauge"><i style="width:' + Math.min(100, totPct).toFixed(1) + '%;background:' + STATUS[totStatus][0] + '"></i>' + (elapsed > 0 && elapsed < 100 ? '<em style="left:' + elapsed.toFixed(1) + '%" title="Aujourd’hui"></em>' : '') + '</div>' +
-    (elapsed > 0 && elapsed < 100 ? '<span class="muted small">Le trait marque où on en est du mois (' + Math.round(elapsed) + ' %) : si la barre le dépasse, vous dépensez plus vite que prévu.</span>' : '') + '</div>' +
-    '<div class="pr-list">' + expCats.filter((c) => c.target || c.spent).sort((a, b) => (b.target ? b.spent / b.target : 0) - (a.target ? a.spent / a.target : 0)).map((c) => {
-      const col = STATUS[c.status][0];
-      const w = c.target ? Math.min(100, c.spent / c.target * 100) : 100;
-      return '<button type="button" class="pr-row" data-action="edit-target" data-id="' + esc(c.id) + '"><span class="row"><b>' + esc(c.name) + '</b><span><b style="color:' + col + '">' + m(c.spent) + '</b><span class="muted"> / ' + (c.target ? m(c.target) : 'sans plafond') + '</span></span></span>' +
-        '<span class="pr-bar"><i style="width:' + w.toFixed(1) + '%;background:' + col + '"></i></span>' +
-        '<span class="row small"><span style="color:' + col + ';font-weight:700">' + esc(STATUS[c.status][1]) + (c.target ? ' · ' + Math.round(c.pct) + ' %' : '') + '</span><span class="muted">' + (c.target ? (c.spent <= c.target ? 'reste ' + money(c.target - c.spent) : '+ ' + money(c.spent - c.target)) : '') + '</span></span></button>';
-    }).join('') + '</div>' +
-    '<div class="legend"><span><i class="dot" style="background:#2E9C78"></i>Moins de 90 %</span><span><i class="dot" style="background:#E08A1E"></i>90 à 100 %</span><span><i class="dot" style="background:#D23A4F"></i>Plafond dépassé</span><span><i class="dot" style="background:#9A8592"></i>Sans plafond</span></div></section>' +
-
-    '<div class="grid2 g4"><div class="tile t-mint"><span>Revenus</span><b>' + m(st.income) + '</b></div>' +
-    '<div class="tile t-rose"><span>Dépenses</span><b>' + m(st.expenses) + '</b></div>' +
-    '<div class="tile t-lilac"><span>Épargne placée</span><b>' + m(st.savings) + '</b></div>' +
-    '<div class="tile t-gold"><span>Reste sur le compte</span><b>' + m(st.rest) + '</b></div></div>' +
-
-    '<section class="card"><div class="row"><h2>Charges fixes du foyer</h2><b>' + m(cov.dueTotal) + '</b></div>' +
-    (cov.missing.length ? '<div class="alert">' + icon('alert') + '<span>' + cov.missing.length + ' charge(s) de ce mois ne sont pas encore dans le budget : ' + esc(cov.missing.slice(0, 3).map((l) => l.label).join(', ')) + (cov.missing.length > 3 ? '…' : '') + '</span></div><button class="btn" data-action="charges-to-budget">' + icon('plus') + ' Les ajouter (' + money(cov.missingTotal) + ')</button>'
-      : '<div class="alert good">' + icon('check') + '<span>Les ' + cov.dueCount + ' charges du foyer de ce mois (crédits, assurances, abonnements…) sont dans le budget.</span></div>') +
-    '<button class="btn small ghost" data-action="tab" data-tab="foyer">Voir les virements à faire par banque</button></section>' +
-
-    '<section class="card"><div class="row"><h2>Journal</h2><button class="btn small ghost" data-action="quick">' + icon('plus') + ' Dépense</button></div>' +
+  const total = ops.reduce((s, o) => s + L.num(o.amount), 0);
+  const cat = (id) => S.budget.categories.find((c) => c.id === id);
+  return '<section class="card"><div class="row"><h2><span class="e">🧾</span>Journal</h2><button class="btn small" data-action="quick">' + icon('plus') + ' Dépense</button></div>' +
+    '<div class="grid2"><div class="tile t-rose"><span>Opérations</span><b>' + ops.length + '</b></div><div class="tile t-lilac"><span>Total affiché</span><b>' + m(total) + '</b></div></div>' +
     '<div class="search">' + icon('search') + '<input id="jsearch" type="search" placeholder="Chercher : Carrefour, pharmacie…" value="' + esc(U.jsearch || '') + '" data-change="jsearch" aria-label="Chercher dans le journal"></div>' +
-    '<div class="chips">' + [['all', 'Tout'], ['var', 'Mes achats'], ['fixed', 'Charges fixes']].concat(adults().map((p) => ['p:' + p.id, p.name])).concat([['p:commun', 'Commun']]).concat(expCats.filter((c) => c.spent > 0).map((c) => ['c:' + c.id, c.name])).map((f) => '<button class="chip" data-action="journal" data-v="' + esc(f[0]) + '" aria-pressed="' + (U.journal === f[0]) + '">' + esc(f[1]) + '</button>').join('') + '</div>' +
-    (ops.length ? Object.keys(byDay).map((d) => '<div class="day-head"><span>' + esc(dayLabel(d)) + '</span><span>' + m(byDay[d].reduce((s, o) => s + L.num(o.amount), 0)) + '</span></div>' + byDay[d].map((o) => '<button type="button" class="list-item" data-action="edit-op" data-id="' + esc(o.id) + '"><i class="dot" style="background:' + esc(person(o.person).color) + '"></i><span class="grow"><b class="ellip">' + esc(o.label || catName(o.cat)) + '</b><span class="muted small ellip">' + esc(catName(o.cat)) + (o.fixed ? ' · fixe' : '') + ' · ' + esc(person(o.person).name) + '</span></span><b>' + m(L.num(o.amount), true) + '</b></button>').join('')).join('')
-      : '<span class="muted">Aucune opération pour ce filtre.</span>') + '</section>' +
+    '<div class="chips">' + [['all', 'Tout'], ['var', '🛍️ Mes achats'], ['fixed', '📌 Charges fixes']].concat(adults().map((p) => ['p:' + p.id, '👤 ' + p.name])).concat([['p:commun', '🤝 Commun']]).concat(expCats.filter((c) => c.spent > 0).map((c) => ['c:' + c.id, catEmoji(c) + ' ' + c.name])).map((f) => '<button class="chip" data-action="journal" data-v="' + esc(f[0]) + '" aria-pressed="' + (U.journal === f[0]) + '">' + esc(f[1]) + '</button>').join('') + '</div></section>' +
+    (ops.length ? Object.keys(byDay).map((d) => '<section class="card" style="gap:2px;padding:12px 16px"><div class="day-head" style="padding-top:2px"><span>📆 ' + esc(dayLabel(d)) + '</span><span>' + m(byDay[d].reduce((s, o) => s + L.num(o.amount), 0)) + '</span></div>' + byDay[d].map((o) => { const c = cat(o.cat); return '<button type="button" class="list-item" data-action="edit-op" data-id="' + esc(o.id) + '"><span class="emo" style="background:' + catColor(c) + '22">' + catEmoji(c) + '</span><span class="grow"><b class="ellip">' + esc(o.label || catName(o.cat)) + '</b><span class="muted small ellip">' + esc(catName(o.cat)) + (o.fixed ? ' · 📌 fixe' : '') + ' · <i class="dot" style="background:' + esc(person(o.person).color) + ';width:8px;height:8px"></i> ' + esc(person(o.person).name) + '</span></span><b>' + m(L.num(o.amount), true) + '</b></button>'; }).join('') + '</section>').join('')
+      : '<div class="empty">Aucune opération pour ce filtre.</div>');
+}
 
-    '<section class="card"><div class="row"><h2>Revenus</h2><button class="btn small ghost" data-action="add-income">' + icon('plus') + ' Revenu</button></div>' +
-    (month.incomes.length ? month.incomes.map((i) => '<button type="button" class="list-item" data-action="edit-income" data-id="' + esc(i.id) + '"><i class="dot" style="background:' + esc(person(i.person).color) + '"></i><span class="grow"><b>' + esc(i.label) + '</b><span class="muted small">' + esc(person(i.person).name) + '</span></span><b class="pos">' + m(L.num(i.amount)) + '</b></button>').join('') : '<span class="muted">Salaires, allocations, loyers perçus…</span>') + '</section>' +
-
-    '<div class="cols"><section class="card"><div class="row"><h2>Taux d’épargne</h2><span class="badge ' + (st.goalReached ? 'b-ok' : 'b-warn') + '">' + (goal ? (st.goalReached ? 'Objectif ' + goal + ' % atteint' : 'Objectif ' + goal + ' %') : '') + '</span></div>' +
-    '<div class="big" style="font-size:34px">' + pct(st.savingsRate) + '</div>' +
-    '<div class="split" aria-hidden="true"><i style="flex:' + st.expenses + ';background:#D94F86"></i><i style="flex:' + st.savings + ';background:#7E5BC4"></i><i style="flex:' + Math.max(0, st.rest) + ';background:#2E9C78"></i></div>' +
-    '<div class="legend"><span><i class="dot" style="background:#D94F86"></i>Dépenses ' + pct(st.expenses / tot * 100) + '</span><span><i class="dot" style="background:#7E5BC4"></i>Épargne ' + pct(st.savings / tot * 100) + '</span><span><i class="dot" style="background:#2E9C78"></i>Reste ' + pct(Math.max(0, st.rest) / tot * 100) + '</span></div></section>' +
-    '<section class="card"><h2>Année ' + year + '</h2>' + barPairs(ys.map((y) => ({ label: monthShort(y.key).slice(0, 3), a: y.income, b: y.expenses, dim: !y.has, colorB: y.has && y.income && y.expenses > y.income ? '#D23A4F' : null })), { aria: 'Revenus et dépenses par mois', cols: true }) +
-    '<div class="legend"><span><i class="dot" style="background:#2E9C78"></i>Revenus</span><span><i class="dot" style="background:#D94F86"></i>Dépenses</span><span><i class="dot" style="background:#D23A4F"></i>Mois dépensé &gt; gagné</span></div></section></div>' + tools;
+/* Fiche d'une catégorie : tout le détail en un coup d'œil */
+function catSheet(id) {
+  const key = U.month;
+  const c = S.budget.categories.find((x) => x.id === id);
+  if (!c) return;
+  const st = L.monthStats(S.budget, key).cats.find((x) => x.id === id) || { spent: 0, target: 0, pct: 0, status: 'none' };
+  const ops = ((S.budget.months[key] || {}).ops || []).filter((o) => o.cat === id).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const col = STATUS[st.status][0];
+  const byWho = {};
+  ops.forEach((o) => { byWho[o.person] = (byWho[o.person] || 0) + L.num(o.amount); });
+  const prev = L.monthStats(S.budget, L.addMonths(key, -1)).cats.find((x) => x.id === id);
+  openForm({
+    title: catEmoji(c) + ' ' + c.name,
+    intro: esc(monthLabel(key)),
+    noFocus: true,
+    fields: [{ type: 'raw', html:
+      '<div class="row" style="align-items:center;gap:14px">' + ringSvg(st.target ? st.pct : 100, col, 96, st.target ? Math.round(st.pct) + '%' : '—') +
+      '<div class="stack" style="flex:1;gap:2px"><span class="muted small">Dépensé</span><b class="mid" style="color:' + col + '">' + m(st.spent, true) + '</b><span class="small">' + (st.target ? 'Plafond ' + m(st.target) + ' · ' + (st.spent <= st.target ? '<span class="pos">reste ' + esc(money(st.target - st.spent)) + '</span>' : '<span class="neg">+ ' + esc(money(st.spent - st.target)) + '</span>') : 'sans plafond') + '</span>' +
+      (prev && prev.spent ? '<span class="muted small">Mois dernier : ' + esc(money(prev.spent)) + '</span>' : '') + '</div></div>' +
+      (Object.keys(byWho).length ? '<div class="pp">' + Object.keys(byWho).map((k) => '<span><i class="dot" style="background:' + esc(person(k).color) + '"></i>' + esc(person(k).name) + ' ' + esc(money(byWho[k])) + '</span>').join('') + '</div>' : '') +
+      '<div>' + (ops.length ? ops.map((o) => '<button type="button" class="list-item" data-action="edit-op-sheet" data-id="' + esc(o.id) + '"><span class="grow"><b class="ellip">' + esc(o.label || c.name) + '</b><span class="muted small">' + esc(fmtDate(o.date)) + ' · ' + esc(person(o.person).name) + (o.fixed ? ' · 📌 fixe' : '') + '</span></span><b>' + m(L.num(o.amount), true) + '</b></button>').join('') : '<span class="muted">Aucune dépense dans cette enveloppe ce mois-ci.</span>') + '</div>' +
+      '<div class="grid2"><button type="button" class="btn ghost" data-action="edit-target" data-id="' + esc(c.id) + '">🎯 Plafond</button><button type="button" class="btn ghost" data-action="journal-cat" data-v="' + esc(c.id) + '">🧾 Dans le journal</button></div>' }],
+    submit: '+ Ajouter une dépense ici',
+    onSubmit() { setTimeout(() => opForm(null, c.id), 0); }
+  });
 }
 
 function categoriesView() {
   return '<button class="back" data-action="budget-main">' + icon('left') + ' Budget</button><div class="row"><h1>Catégories &amp; plafonds</h1><button class="btn" data-action="add-cat">' + icon('plus') + ' Catégorie</button></div>' +
     '<section class="card"><p class="muted" style="margin:0">Le plafond par défaut s’applique à chaque nouveau mois. Vous pouvez l’ajuster mois par mois en touchant un poste dans le budget.</p>' +
-    S.budget.categories.map((c) => '<button type="button" class="list-item" data-action="edit-cat" data-id="' + esc(c.id) + '"><span class="grow"><b>' + esc(c.name) + '</b><span class="muted small">' + (c.kind === 'epargne' ? 'Épargne (compte comme épargne, pas comme dépense)' : 'Dépense') + '</span></span><b>' + (L.num(c.target) ? m(L.num(c.target)) + '/mois' : '<span class="muted">sans plafond</span>') + '</b></button>').join('') + '</section>' +
+    S.budget.categories.map((c) => '<button type="button" class="list-item" data-action="edit-cat" data-id="' + esc(c.id) + '"><span class="emo" style="background:' + catColor(c) + '22">' + catEmoji(c) + '</span><span class="grow"><b>' + esc(c.name) + '</b><span class="muted small">' + (c.kind === 'epargne' ? 'Épargne (compte comme épargne, pas comme dépense)' : 'Dépense') + '</span></span><b>' + (L.num(c.target) ? m(L.num(c.target)) + '/mois' : '<span class="muted">sans plafond</span>') + '</b></button>').join('') + '</section>' +
     '<section class="card"><h2>Objectif d’épargne</h2><div class="field"><label for="goalpct">Part des revenus à mettre de côté chaque mois (%)</label><input id="goalpct" inputmode="decimal" data-change="savings-goal" value="' + esc(S.budget.savingsGoalPct) + '"></div></section>';
 }
 
@@ -2617,6 +3145,111 @@ function shortLabel(i) {
 function splitTxt(split, only) {
   return Object.keys(split).filter((k) => split[k] > 0.004 && (!only || only === 'all' || k === only)).map((k) => '<span class="who"><i class="dot" style="background:' + esc(person(k).color) + '"></i>' + esc(person(k).name) + ' ' + m(split[k]) + '</span>').join('');
 }
+/* ---------- virements du mois : règle de partage, chacun coche ---------- */
+function ruleTxt(rule) {
+  return Object.keys(rule || {}).map((k) => person(k).name + ' ' + Math.round(rule[k]) + ' %').join(' / ');
+}
+function ruleBar(rule, amount) {
+  return '<div class="rulebar">' + Object.keys(rule).filter((k) => rule[k] > 0).map((k) => '<i style="flex:' + rule[k].toFixed(2) + ';background:' + esc(person(k).color) + '">' + esc(person(k).name.slice(0, 12)) + ' ' + Math.round(rule[k]) + ' %' + (amount !== undefined ? ' · ' + esc(money(amount * rule[k] / 100)) : '') + '</i>').join('') + '</div>';
+}
+function remindCard(key) {
+  const tp = L.transferProgress(S, key);
+  if (!tp.lines) return '';
+  const mname = MONTHS[Number(key.slice(5)) - 1];
+  const prevK = L.addMonths(key, -1), prev = L.transferProgress(S, prevK);
+  const prevLate = key === nowKey() && prev.touched && prev.left > 0;
+  return '<div class="remind" role="status"><div class="row"><h3>' + (tp.left ? '🗓️ ' + esc(mname.replace(/^./, (c) => c.toUpperCase())) + ' : avez-vous fait vos virements ?' : '🎉 ' + esc(mname.replace(/^./, (c) => c.toUpperCase())) + ' : tous les virements sont faits !') + '</h3></div>' +
+    '<div class="pp">' + tp.persons.map((pp) => '<span><span class="avatar" style="width:22px;height:22px;font-size:11px;background:' + esc(person(pp.id).color) + '">' + esc(person(pp.id).name.slice(0, 1)) + '</span>' + esc(person(pp.id).name) + ' · ' + (pp.done ? 'fait ✅' : pp.paidCount + '/' + pp.items.length + ' ⏳') + '</span>').join('') + '</div>' +
+    (tp.left ? '<span class="small">Il reste <b>' + tp.left + ' virement(s)</b> à cocher, soit <b class="amt">' + esc(money(tp.leftAmount)) + '</b>. La liste se recrée toute seule chaque mois.</span>' : '<span class="small">Rendez-vous le mois prochain : la liste se recréera automatiquement.</span>') +
+    (prevLate ? '<button type="button" class="btn small ghost" style="align-self:flex-start" data-action="month-go" data-v="' + prevK + '">⚠️ ' + esc(monthLabel(prevK)) + ' : ' + prev.left + ' virement(s) non coché(s)</button>' : '') + '</div>';
+}
+function transfersBlock(key, where) {
+  const tr = L.transfersForMonth(S, key);
+  const pp = L.personTransfers(tr, S.people);
+  const st = S.settings;
+  const gRule = st.ruleMode === 'fixe' ? L.normRule(st.transferRule, S.people) : null;
+  const ruleCard = '<section class="card"><div class="row"><h2><span class="e">⚖️</span>Notre règle de partage</h2><button class="btn small ghost" data-action="rule-form">' + icon('edit') + ' Modifier</button></div>' +
+    (gRule && Object.keys(gRule).length ? '<p class="muted small" style="margin:0">Chaque virement est partagé ainsi, sauf pour les banques qui ont leur propre règle.</p>' + ruleBar(gRule)
+      : '<p class="muted small" style="margin:0">Pour l’instant, chaque virement est partagé selon le détail des charges (qui paie quoi, parts des biens, ' + (st.communMode === 'prorata' ? 'charges communes au prorata des revenus' : 'charges communes à 50/50') + '). Vous avez une règle simple, comme 30 % / 70 % ? Touchez « Modifier ».</p>') +
+    (Object.keys(st.bankRules || {}).filter((b) => L.ruleIds(st.bankRules[b], S.people).length).length ? '<div class="pp">' + Object.keys(st.bankRules).filter((b) => L.ruleIds(st.bankRules[b], S.people).length).map((b) => '<span>🏦 ' + esc(b) + ' : ' + esc(ruleTxt(L.normRule(st.bankRules[b], S.people))) + '</span>').join('') + '</div>' : '') + '</section>';
+  const who = pp.length ? '<section class="card"><h2><span class="e">👭</span>Chacun ses virements</h2><p class="muted small" style="margin:0">Touchez une ligne quand le virement est parti : elle se coche. Le mois prochain, tout repart à zéro automatiquement.</p>' +
+    '<div class="' + (pp.length > 1 ? 'cols' : '') + '">' + pp.map((x) => {
+      const P = person(x.id), pc = x.total ? x.paidTotal / x.total * 100 : 0;
+      return '<div class="who-card" style="border-color:' + esc(P.color) + '55"><div class="who-head"><span class="avatar" style="background:' + esc(P.color) + '">' + esc(P.name.slice(0, 1)) + '</span><span class="stack" style="gap:0;flex:1;min-width:0"><b style="font-size:16px">' + esc(P.name) + '</b><span class="muted small">doit virer en ' + esc(MONTHS[Number(key.slice(5)) - 1]) + '</span></span>' + ringSvg(pc, x.done ? '#2E9C78' : P.color, 48, x.paidCount + '/' + x.items.length) + '</div>' +
+        '<div class="mid amt">' + esc(money(x.total)) + '</div>' +
+        x.items.map((i) => '<button type="button" class="pay-row' + (i.paid ? ' ok' : '') + '" data-action="pay-toggle" data-bank="' + esc(i.bank) + '" data-pid="' + esc(x.id) + '" data-month="' + key + '" aria-pressed="' + i.paid + '"><span class="box" aria-hidden="true">' + icon('check') + '</span><span class="grow"><b class="lbl ellip">→ ' + esc(i.bank) + '</b><span class="muted small">' + Math.round(i.pct) + ' % du virement' + (i.day ? ' · avant le ' + i.day : '') + '</span></span><b class="amt">' + esc(money(i.amount)) + '</b></button>').join('') + '</div>';
+    }).join('') + '</div></section>' : '';
+  const banks = '<section class="card"><div class="row"><h2><span class="e">🏦</span>Par banque</h2><b class="mid" style="font-size:20px">' + m(tr.total) + '</b></div>' +
+    '<p class="muted small" style="margin:0">Le total à envoyer sur chaque compte pour couvrir ses prélèvements du mois.</p>' +
+    (tr.banks.length ? tr.banks.map((b) => {
+      const tot = b.total || 1;
+      const rule = b.rule || (() => { const o = {}; Object.keys(b.byPerson).filter((k) => b.byPerson[k] > 0.004).forEach((k) => { o[k] = b.byPerson[k] / tot * 100; }); return o; })();
+      return '<div class="bank' + (b.done ? ' done' : '') + '"><div class="row"><span class="stack" style="gap:0;min-width:0"><b class="ellip" style="font-size:16px">🏦 ' + esc(b.bank) + '</b><span class="muted small">' + (b.day ? 'Avant le ' + b.day + ' · ' : '') + b.items.length + ' prélèvement(s)</span></span>' +
+        '<b class="mid" style="font-size:22px">' + m(b.total) + '</b></div>' +
+        ruleBar(rule, b.total) +
+        '<span class="small muted">' + (b.ruleSource === 'banque' ? '⚖️ Règle propre à cette banque' : b.ruleSource === 'foyer' ? '⚖️ Règle du foyer' : '🧮 Partage selon le détail des charges') + '</span>' +
+        '<div class="pp">' + Object.keys(b.paidBy).map((k) => '<span style="' + (b.paidBy[k] ? 'background:#D6F0E5;border-color:#BFE6D6' : '') + '">' + (b.paidBy[k] ? '✅' : '⏳') + ' ' + esc(person(k).name) + '</span>').join('') + '</div>' +
+        '<details class="bank-detail"><summary>Détail des ' + b.items.length + ' prélèvements</summary><div class="formula" aria-label="Calcul" style="margin:6px 0">' + b.items.map((i) => '<span class="fx">' + esc(shortLabel(i)) + ' <b>' + esc(money(i.amount)) + '</b></span>').join('<i>+</i>') + '<i>=</i><span class="fx tot">' + esc(money(b.total)) + '</span></div>' +
+        b.items.map((i) => '<div class="row small" style="padding:6px 0;border-top:1px solid var(--line)"><span class="stack" style="gap:0;min-width:0"><b class="ellip">' + esc(i.label) + '</b><span class="muted ellip">' + esc(i.group) + (i.day ? ' · le ' + esc(i.day) : '') + (i.freq !== 'mois' ? ' · échéance ' + esc(i.freq === 'an' ? 'annuelle' : i.freq === 'trimestre' ? 'trimestrielle' : 'semestrielle') : '') + '</span></span><b>' + m(i.amount) + '</b></div>').join('') + '</details>' +
+        (b.sent !== null ? '<span class="small">Réellement viré : <b>' + m(b.sent) + '</b>' + (Math.abs(b.gap) >= 1 ? ' <span class="' + (b.gap > 0 ? 'pos' : 'neg') + '">(' + (b.gap > 0 ? '+' : '−') + esc(money(Math.abs(b.gap))) + ' par rapport au prévu)</span>' : '') + '</span>' : '') +
+        '<div class="grid2"><button class="btn small ghost" data-action="bank-rule" data-bank="' + esc(b.bank) + '">⚖️ Règle 30/70…</button><button class="btn small ghost" data-action="edit-bank" data-bank="' + esc(b.bank) + '" data-month="' + key + '">✏️ Ajuster ce mois</button></div></div>';
+    }).join('') : '<span class="muted">Ajoutez vos crédits (Immo) et vos charges (dossiers du Foyer) avec le compte où ils sont prélevés : la liste des virements se remplira toute seule.</span>') +
+    '<button class="btn small ghost" data-action="add-extra" data-month="' + key + '">' + icon('plus') + ' Ajouter un virement ce mois-ci</button>' +
+    (tr.unplanned.length ? '<span class="muted small">' + tr.unplanned.length + ' charge(s) non mensuelle(s) sans mois d’échéance (' + esc(tr.unplanned.slice(0, 3).map((l) => l.label).join(', ')) + ') : indiquez leur mois pour les voir ici le bon mois.</span>' : '') +
+    (tr.banks.some((b) => b.bank === L.NO_BANK) ? '<span class="muted small">Astuce : précisez « Prélevé sur » dans chaque charge pour regrouper par banque.</span>' : '') + '</section>';
+  return remindCard(key) + (where === 'foyer' ? ruleCard : (gRule ? '<div class="pp"><span>⚖️ Règle : ' + esc(ruleTxt(gRule)) + '</span><button class="btn small ghost" data-action="rule-form">Modifier</button></div>' : '<button class="btn small ghost" style="align-self:flex-start" data-action="rule-form">⚖️ Définir une règle de partage (ex. 30 % / 70 %)</button>')) + who + banks;
+}
+function ruleFields(rule, intro) {
+  const ad = adults();
+  return [{ type: 'raw', html: '<div class="rule-in">' + ad.map((p, i) => '<label>' + esc(p.name) + ' (%)<input name="rp_' + esc(p.id) + '" inputmode="decimal" value="' + esc(rule && rule[p.id] !== undefined ? Math.round(rule[p.id] * 100) / 100 : (ad.length === 2 ? (i === 0 ? 30 : 70) : Math.round(100 / ad.length))) + '"></label>').join('') + '</div><span class="help muted small">' + (intro || 'Le total doit faire 100 %. Exemple : 30 et 70.') + '</span>' }];
+}
+function readRule() {
+  const out = {};
+  adults().forEach((p) => { const el = document.querySelector('#modal input[name="rp_' + p.id + '"]'); if (el) out[p.id] = L.num(el.value); });
+  return out;
+}
+function ruleForm() {
+  const st = S.settings;
+  openForm({
+    title: '⚖️ Notre règle de partage',
+    intro: 'Comment partagez-vous les virements du mois ? Exemple : Boursorama 1 000 € → l’une met 30 % (300 €), l’autre 70 % (700 €). La règle s’applique automatiquement à tous les mois suivants.',
+    noFocus: true,
+    fields: [
+      { name: 'mode', label: 'Partage des virements', type: 'select', value: st.ruleMode === 'fixe' ? 'fixe' : 'charges', options: [{ v: 'fixe', l: 'Une règle fixe pour tout (ex. 30 % / 70 %)' }, { v: 'charges', l: 'Selon le détail de chaque charge (qui paie quoi)' }] }
+    ].concat(ruleFields(st.transferRule)),
+    onSubmit(v) {
+      const r = readRule(), tot = L.sum(Object.values(r));
+      if (v.mode === 'fixe' && Math.abs(tot - 100) > 0.5) return 'Le total fait ' + Math.round(tot * 10) / 10 + ' % : il doit faire 100 %.';
+      commit((s) => { s.settings.ruleMode = v.mode; if (v.mode === 'fixe') s.settings.transferRule = r; });
+      toast(v.mode === 'fixe' ? 'Règle enregistrée : ' + ruleTxt(r) + ' ✓' : 'Partage selon le détail des charges');
+    }
+  });
+}
+function bankRuleForm(bank) {
+  const own = (S.settings.bankRules || {})[bank];
+  const has = own && L.ruleIds(own, S.people).length;
+  openForm({
+    title: '🏦 ' + bank,
+    intro: 'Une règle rien que pour ce compte. Elle sera reprise automatiquement chaque mois.',
+    noFocus: true,
+    fields: [
+      { name: 'mode', label: 'Pour ce compte', type: 'select', value: has ? 'own' : 'default', options: [{ v: 'own', l: 'Sa propre règle (ex. 30 % / 70 %)' }, { v: 'default', l: S.settings.ruleMode === 'fixe' ? 'Suivre la règle du foyer (' + ruleTxt(L.normRule(S.settings.transferRule, S.people)) + ')' : 'Suivre le détail des charges' }] },
+      { name: 'all', label: 'Appliquer aussi cette règle à toutes les banques', type: 'check', value: false }
+    ].concat(ruleFields(own)),
+    onSubmit(v) {
+      const r = readRule(), tot = L.sum(Object.values(r));
+      if ((v.mode === 'own' || v.all) && Math.abs(tot - 100) > 0.5) return 'Le total fait ' + Math.round(tot * 10) / 10 + ' % : il doit faire 100 %.';
+      commit((s) => {
+        s.settings.bankRules = Object.assign({}, s.settings.bankRules);
+        if (v.all) { s.settings.ruleMode = 'fixe'; s.settings.transferRule = r; delete s.settings.bankRules[bank]; }
+        else if (v.mode === 'own') s.settings.bankRules[bank] = r;
+        else delete s.settings.bankRules[bank];
+      });
+      toast(v.all ? 'Règle ' + ruleTxt(r) + ' pour toutes les banques ✓' : v.mode === 'own' ? bank + ' : ' + ruleTxt(r) + ' ✓' : bank + ' suit la règle générale');
+    }
+  });
+}
+
 function foyerView() {
   const key = U.month;
   const hc = L.householdCharges(S, key);
@@ -2632,30 +3265,19 @@ function foyerView() {
   const cov = L.chargesCoverage(S, key);
   const payers = Object.keys(hc.byPerson).filter((k) => hc.byPerson[k] > 0.004);
 
-  return '<div class="row"><h1>Notre foyer</h1><button class="btn" data-action="add-folder">' + icon('plus') + ' Dossier</button></div>' +
-    '<div class="row card" style="padding:6px;flex-direction:row"><button class="ibtn" style="border:0" data-action="month" data-d="-1" aria-label="Mois précédent">' + icon('left') + '</button><h2>' + esc(monthLabel(key)) + '</h2><button class="ibtn" style="border:0" data-action="month" data-d="1" aria-label="Mois suivant">' + icon('right') + '</button></div>' +
+  return '<div class="row"><h1><span class="e">🤝</span>Notre foyer</h1><button class="btn" data-action="add-folder">' + icon('plus') + ' Dossier</button></div>' + monthNav() +
 
-    '<section class="card"><div class="row"><h2>Virements à faire</h2><b class="mid" style="font-size:20px">' + m(tr.total) + '</b></div>' +
-    '<p class="muted small" style="margin:0">Le total à envoyer sur chaque compte pour couvrir ses prélèvements du mois, et la part de chacun. Cochez quand c’est fait.</p>' +
-    (tr.banks.length ? tr.banks.map((b) => '<div class="bank' + (b.done ? ' done' : '') + '"><div class="row"><span class="stack" style="gap:0;min-width:0"><b class="ellip" style="font-size:16px">' + icon('bank') + ' ' + esc(b.bank) + '</b><span class="muted small">' + (b.day ? 'Avant le ' + b.day + ' · ' : '') + b.items.length + ' prélèvement(s)</span></span>' +
-      '<b class="mid" style="font-size:20px">' + m(b.total) + '</b></div>' +
-      '<div class="formula" aria-label="Calcul">' + b.items.map((i) => '<span class="fx">' + esc(shortLabel(i)) + ' <b>' + esc(money(i.amount)) + '</b></span>').join('<i>+</i>') + '<i>=</i><span class="fx tot">' + esc(money(b.total)) + '</span></div>' +
-      '<details class="bank-detail"><summary>Détail des ' + b.items.length + ' prélèvements</summary>' + b.items.map((i) => '<div class="row small" style="padding:6px 0;border-top:1px solid var(--line)"><span class="stack" style="gap:0;min-width:0"><b class="ellip">' + esc(i.label) + '</b><span class="muted ellip">' + esc(i.group) + (i.day ? ' · le ' + esc(i.day) : '') + (i.freq !== 'mois' ? ' · échéance ' + esc(i.freq === 'an' ? 'annuelle' : i.freq === 'trimestre' ? 'trimestrielle' : 'semestrielle') : '') + '</span></span><span class="stack" style="gap:0;align-items:flex-end"><b>' + m(i.amount) + '</b><span class="whos">' + splitTxt(i.split) + '</span></span></div>').join('') + '</details>' +
-      (b.sent !== null ? '<span class="small">Réellement viré : <b>' + m(b.sent) + '</b>' + (Math.abs(b.gap) >= 1 ? ' <span class="' + (b.gap > 0 ? 'pos' : 'neg') + '">(' + (b.gap > 0 ? '+' : '−') + esc(money(Math.abs(b.gap))) + ' par rapport au prévu)</span>' : '') + '</span>' : '') +
-      '<div class="row wrap"><span class="whos">' + splitTxt(b.byPerson) + '</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small ghost" data-action="edit-bank" data-bank="' + esc(b.bank) + '" data-month="' + key + '">' + icon('edit') + ' Ajuster ce mois-ci</button><label class="check" style="min-height:36px"><input type="checkbox" data-change="todo-done" data-bank="' + esc(b.bank) + '" data-month="' + key + '"' + (b.done ? ' checked' : '') + '> Fait</label></span></div></div>').join('')
-      : '<span class="muted">Ajoutez vos crédits (Immo) et vos charges (dossiers ci-dessous) avec le compte où ils sont prélevés.</span>') +
-    '<button class="btn small ghost" data-action="add-extra" data-month="' + key + '">' + icon('plus') + ' Ajouter un virement ce mois-ci</button>' +
-    (tr.unplanned.length ? '<span class="muted small">' + tr.unplanned.length + ' charge(s) non mensuelle(s) sans mois d’échéance (' + esc(tr.unplanned.slice(0, 3).map((l) => l.label).join(', ')) + ') : indiquez leur mois pour les voir ici le bon mois.</span>' : '') +
-    (tr.banks.some((b) => b.bank === 'Compte non précisé') ? '<span class="muted small">Astuce : précisez « Prélevé sur » dans chaque charge pour regrouper par banque.</span>' : '') + '</section>' +
+    transfersBlock(key, 'foyer') +
 
-    '<section class="card"><div class="row"><h2>Charges du foyer</h2><b class="mid" style="font-size:20px">' + m(hc.total) + '<span class="muted small"> /mois</span></b></div>' +
-    '<div class="split">' + payers.map((id) => '<i style="flex:' + hc.byPerson[id].toFixed(2) + ';background:' + esc(person(id).color) + '"></i>').join('') + '</div>' +
-    '<div class="grid2">' + payers.map((id) => '<div class="tile" style="background:var(--bg)"><span style="color:var(--muted);display:flex;gap:6px;align-items:center"><i class="dot" style="background:' + esc(person(id).color) + '"></i>Part de ' + esc(person(id).name) + '</span><b>' + m(hc.byPerson[id]) + '</b><span class="muted" style="font-weight:500">' + pct(hc.byPerson[id] / (hc.total || 1) * 100) + ' des charges</span></div>').join('') + '</div>' +
+    '<section class="card"><div class="row"><h2><span class="e">📌</span>Charges du foyer</h2><b class="mid" style="font-size:20px">' + m(hc.total) + '<span class="muted small"> /mois</span></b></div>' +
+    '<div class="repart"><div class="repart-donut">' + donut(payers.map((id) => ({ key: id, label: person(id).name, value: hc.byPerson[id], color: person(id).color })), money(hc.total), 'par mois', 170, 'foyer-filter') + '</div>' +
+    '<div class="legend2">' + payers.map((id) => '<button type="button" data-action="foyer-filter" data-v="' + esc(id) + '"><span class="avatar" style="width:32px;height:32px;font-size:13px;background:' + esc(person(id).color) + '">' + esc(person(id).name.slice(0, 1)) + '</span><span class="grow"><b>Part de ' + esc(person(id).name) + '</b></span><span class="pc">' + pct(hc.byPerson[id] / (hc.total || 1) * 100) + '</span><b>' + m(hc.byPerson[id]) + '</b></button>').join('') + '</div></div>' +
     '<span class="muted small">Chaque charge est divisée selon la part de chacun : le payeur indiqué, sinon les parts du bien (50/50…), sinon ' + (S.settings.communMode === 'prorata' ? 'au prorata des revenus' : 'à parts égales') + '.</span>' +
     (cov.missing.length ? '<button class="btn" data-action="charges-to-budget">' + icon('plus') + ' Mettre les ' + cov.missing.length + ' charges de ' + esc(monthLabel(key)) + ' dans le budget</button>' : '<div class="alert good">' + icon('check') + '<span>Toutes les charges de ' + esc(monthLabel(key)) + ' sont déjà dans le budget.</span></div>') + '</section>' +
 
     dups.map((d) => '<div class="alert">' + icon('alert') + '<span>« ' + esc(d.label) + ' » (dossier ' + esc(d.folder) + ') fait sans doute doublon avec « ' + esc(d.match) + ' », déjà calculé depuis Immo. <button class="btn small ghost" data-action="remove-dup" data-folder="' + esc(d.folderId) + '" data-id="' + esc(d.itemId) + '">Retirer le doublon</button></span></div>').join('') +
 
+    '<div class="row" style="margin-top:6px"><h2><span class="e">📂</span>Le détail des charges</h2></div><p class="muted small" style="margin:0">Touchez un dossier pour l’ouvrir.</p>' +
     '<div class="chips" role="group" aria-label="Voir la part de">' + [['all', 'Tout le foyer']].concat(payers.map((id) => [id, person(id).name])).map((x) => '<button class="chip" data-action="foyer-filter" data-v="' + esc(x[0]) + '" aria-pressed="' + (f === x[0]) + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
 
     (hc.groups.length ? hc.groups.map((g) => {
@@ -2663,7 +3285,7 @@ function foyerView() {
       if (!lines.length) return '';
       const t = lines.reduce((s, l) => s + (f === 'all' ? l.monthly : l.split[f]), 0);
       const auto = g.source !== 'foyer';
-      return '<details class="card" open><summary class="row"><span class="stack" style="gap:2px;min-width:0"><b style="font-size:16px">' + esc(g.name) + '</b><span class="muted small">' + (auto ? '<span class="badge b-none">' + (g.source === 'immo' ? 'Depuis Immo' : 'Depuis Autres crédits') + '</span> calculé automatiquement' : esc(((S.folders.find((x) => 'folder:' + x.id === g.id) || {}).sub) || '')) + '</span></span><b class="mid" style="font-size:19px">' + m(t) + '</b></summary>' +
+      return '<details class="card"' + (U.openFolder === g.id ? ' open' : '') + '><summary class="row"><span class="stack" style="gap:2px;min-width:0"><b style="font-size:16px">' + esc(g.name) + '</b><span class="muted small">' + (auto ? '<span class="badge b-none">' + (g.source === 'immo' ? 'Depuis Immo' : 'Depuis Autres crédits') + '</span> calculé automatiquement' : esc(((S.folders.find((x) => 'folder:' + x.id === g.id) || {}).sub) || '')) + '</span></span><span style="display:flex;align-items:center;gap:6px"><b class="mid" style="font-size:19px">' + m(t) + '</b><span class="badge b-none">' + lines.length + ' ›</span></span></summary>' +
         lines.map((l) => {
           const act = g.source === 'foyer' ? 'data-action="edit-item" data-folder="' + esc(g.refId) + '" data-id="' + esc(l.id) + '"' : g.source === 'immo' ? 'data-action="goto-property" data-id="' + esc(g.refId) + '"' : 'data-action="edit-debt" data-id="' + esc(l.refId) + '"';
           return '<button type="button" class="list-item" ' + act + '><span class="grow"><b class="ellip">' + esc(l.label) + '</b><span class="muted small ellip">' + (l.bank ? 'Prélevé sur ' + esc(l.bank) : 'Compte non précisé') + (l.day ? ' · le ' + esc(l.day) : '') + (l.freq !== 'mois' ? ' · ' + money(l.amount) + ' par ' + esc(l.freq) + (l.dueMonth ? ' en ' + esc(MONTHS[L.num(l.dueMonth) - 1]) : '') : '') + (l.note ? ' · ' + esc(l.note) : '') + '</span><span class="whos">' + splitTxt(l.split, f) + '</span></span><span class="end"><b>' + m(f === 'all' ? l.monthly : l.split[f]) + '/mois</b></span></button>';
@@ -2684,6 +3306,44 @@ function foyerView() {
 }
 
 /* ---------------- Analyse ---------------- */
+function verdict(score, has) {
+  if (!has) return '<span class="verdict v-none">Pas encore de données</span>';
+  if (score >= 60) return '<span class="verdict v-good">✅ Bien diversifié · ' + score + '/100</span>';
+  if (score >= 35) return '<span class="verdict v-mid">🙂 Moyen · ' + score + '/100</span>';
+  return '<span class="verdict v-bad">⚠️ Concentré · ' + score + '/100</span>';
+}
+function dvCard(title, sub, dict, meta, score, has, centerTxt, centerSub) {
+  const keys = Object.keys(dict).filter((k) => dict[k] > 0.5).sort((a, b) => (a === 'na') - (b === 'na') || dict[b] - dict[a]);
+  const tot = L.sum(keys, (k) => dict[k]) || 1;
+  const segs = keys.map((k) => ({ key: k, label: (meta[k] || {}).label || k, value: dict[k], color: (meta[k] || {}).color || '#8FA3B8' }));
+  return '<section class="card dv-card"><div class="row wrap"><h2>' + title + '</h2>' + verdict(score, has) + '</div><span class="muted small">' + sub + '</span>' +
+    (has ? '<div class="donut-wrap">' + donut(segs, centerTxt, centerSub, 190) + '</div><div class="legend2">' + keys.map((k) => '<button type="button" tabindex="-1" style="cursor:default"><i class="dot" style="background:' + ((meta[k] || {}).color || '#8FA3B8') + '"></i><span aria-hidden="true">' + ((meta[k] || {}).emoji || '') + '</span><span class="grow ellip">' + esc((meta[k] || {}).label || k) + '</span><span class="pc">' + pct(dict[k] / tot * 100) + '</span><b>' + m(dict[k]) + '</b></button>').join('') + '</div>'
+      : '<div class="empty small">Ajoutez des lignes (ETF, actions) dans un PEA, un compte-titres ou une assurance vie.</div>') + '</section>';
+}
+function diversifSection() {
+  const now = nowKey();
+  const r = L.diversificationReport(S, now, U.person);
+  const fam = L.familyInfo(S);
+  const meta = {};
+  Object.keys(fam).forEach((k) => { meta[k] = { label: fam[k].label, emoji: fam[k].emoji, color: fam[k].color }; });
+  const classes = {};
+  Object.keys(r.pat.byClass).forEach((k) => { if (r.pat.byClass[k] > 0) classes[k] = r.pat.byClass[k]; });
+  const ICO = { bravo: '💚', attention: '⚠️', info: '💡', alerte: '🚨' };
+  const order = { alerte: 0, attention: 1, info: 2, bravo: 3 };
+  const checks = r.checks.slice().sort((a, b) => order[a.level] - order[b.level]);
+  const SRC = { indice: '📦 indice', action: '🏷️ action connue', manuel: '✍️ réglé par vous', pays: '🌍 pays (ISIN)', inconnu: '❔ à classer' };
+  return '<div class="row" style="margin-top:6px"><h2><span class="e">🧭</span>Ma diversification</h2></div>' +
+    '<p class="muted small" style="margin:0;line-height:1.5">Trois questions : mes familles de placements sont-elles variées ? Mes actions sont-elles réparties dans plusieurs pays ? Et dans plusieurs secteurs d’entreprises ?</p>' +
+    '<div class="dv-grid">' +
+    dvCard('<span class="e">🧺</span>Familles de placements', 'Épargne, bourse, crypto, immobilier… ' + esc(whoLabel()), classes, meta, r.classScore, r.pat.gross > 0, money(r.pat.gross), 'patrimoine brut') +
+    dvCard('<span class="e">🌍</span>Zones géographiques', 'Où sont les entreprises de vos actions et ETF' + (r.ex.cryptoTotal ? ' (hors crypto)' : ''), r.ex.zones, L.ZONES, r.ex.zoneScore, r.ex.total > 0, money(r.ex.total), 'en actions') +
+    dvCard('<span class="e">🏭</span>Secteurs d’activité', 'Dans quels métiers travaillent ces entreprises', r.ex.sectors, L.SECTORS, r.ex.sectorScore, r.ex.total > 0, money(r.ex.total), 'en actions') +
+    '</div>' +
+    (checks.length ? '<section class="card"><h2><span class="e">📝</span>Ce qu’on en retient</h2>' + checks.map((c) => '<div class="chk ' + c.level + '"><span class="ce" aria-hidden="true">' + ICO[c.level] + '</span><span><b>' + esc(c.title) + '</b>' + esc(c.text) + '</span></div>').join('') + '</section>' : '') +
+    (r.ex.lines.length ? '<section class="card"><details><summary class="btn small ghost" style="display:inline-flex">🔎 Voir comment chaque ligne est classée (' + r.ex.lines.length + ')</summary>' +
+      r.ex.lines.map((l) => '<button type="button" class="list-item" data-action="classify" data-acc="' + esc(l.accountId) + '" data-id="' + esc(l.id) + '"><span class="grow"><b class="ellip">' + esc(l.name) + '</b><span class="muted small ellip">' + esc(SRC[l.source] || '') + ' · ' + esc(l.label) + '</span><span class="pp" style="margin-top:4px">' + Object.keys(l.zones).sort((a, b) => l.zones[b] - l.zones[a]).slice(0, 3).map((z) => '<span style="padding:2px 8px;font-size:11.5px">' + L.ZONES[z].emoji + ' ' + Math.round(l.zones[z]) + ' %</span>').join('') + '</span></span><span class="end"><b>' + m(l.value) + '</b><span class="muted small">' + (l.source === 'inconnu' || l.source === 'pays' ? '<span class="badge b-warn">classer ›</span>' : 'modifier ›') + '</span></span></button>').join('') + '</details>' +
+      '<p class="muted small" style="margin:0;line-height:1.5">Les ETF connus (Monde, S&amp;P 500, Europe, émergents…) sont reconnus tout seuls par leur nom ou leur ISIN, avec la répartition habituelle de leur indice (ordre de grandeur : elle bouge un peu chaque année). Pour une action, indiquez sa zone et son secteur en touchant la ligne.</p></section>' : '');
+}
 function analyseView() {
   const now = nowKey();
   const d = L.diagnose(S, now);
@@ -2713,11 +3373,13 @@ function analyseView() {
         '<div class="row wrap">' + (i.gain > 1 ? '<span class="gain">' + icon('trend') + ' ≈ ' + esc(money(i.gain)) + ' / an</span>' : '<span></span>') +
         '<button class="btn small ghost" data-action="diag-go" data-tab="' + esc(i.tab || 'accueil') + '" data-cls="' + esc(i.cls || '') + '" data-acc="' + esc(i.accountId || '') + '" data-prop="' + esc(i.propertyId || '') + '">Voir ' + icon('right') + '</button></div></div></div></article>').join('');
   }).join('');
-  return '<h1>Analyse &amp; optimisation</h1>' +
+  return '<h1><span class="e">🧭</span>Analyse</h1>' +
     '<section class="card dark"><div class="analyse-hero">' + ring + '<div class="stack" style="gap:6px;min-width:0"><span class="muted">Santé du patrimoine du foyer</span><div class="mid">' + (d.score >= 75 ? 'Solide' : d.score >= 50 ? 'Correcte, à consolider' : 'Fragile : quelques priorités') + '</div>' +
     '<span class="small">' + [count('alerte') ? count('alerte') + ' priorité(s)' : '', count('attention') ? count('attention') + ' point(s) à surveiller' : '', count('opportunite') ? count('opportunite') + ' opportunité(s)' : '', count('bravo') ? count('bravo') + ' point(s) fort(s)' : ''].filter(Boolean).join(' · ') + '</span>' +
     (d.totalGain > 1 ? '<span class="small">Gain potentiel repéré : <b class="amt">≈ ' + esc(money(d.totalGain)) + ' par an</b></span>' : '') + '</div></div></section>' +
     '<div class="grid2 g4">' + tiles.join('') + '</div>' +
+    diversifSection() +
+    '<h2 style="margin-top:8px"><span class="e">💡</span>Mes pistes, une par une</h2>' +
     (d.items.length ? groups : '<div class="empty">Ajoutez vos comptes, crédits et dépenses : l’analyse se remplit toute seule.</div>') +
     dossierCard() +
     '<p class="muted small" style="line-height:1.5">Ces diagnostics sont calculés à partir de vos chiffres et de repères courants (taux du Livret A à 1,7 % et du LEP à 2,5 % depuis le 1er août 2026, norme de 35 % d’endettement). Ce sont des pistes de réflexion, pas un conseil en investissement personnalisé : pour un arbitrage important, un conseiller en gestion de patrimoine peut valider avec vous.</p>';
@@ -2815,17 +3477,17 @@ function futurView() {
 
 /* ---------------- Réglages ---------------- */
 function reglagesView() {
-  return '<button class="back" data-action="tab" data-tab="accueil">' + icon('left') + ' Retour</button><h1>Réglages</h1>' +
+  return '<button class="back" data-action="tab" data-tab="accueil">' + icon('left') + ' Retour</button><h1><span class="e">⚙️</span>Réglages</h1>' + guideCard() +
     '<section class="card"><h2>Sauvegarde</h2><p class="muted" style="margin:0;line-height:1.5">' + (Store.db ? 'Vos données sont enregistrées sur ce site et partagées avec les personnes à qui vous donnez accès (votre conjoint par exemple, via le bouton Partager du site). Une copie reste aussi sur cet appareil.' : 'Vos données restent uniquement dans ce navigateur, sur cet appareil : rien n’est envoyé sur internet. Exportez une sauvegarde de temps en temps (et pour passer à un autre appareil, importez-la là-bas).') + '</p>' +
     '<div class="grid2"><button class="btn" data-action="export">Exporter (fichier)</button><button class="btn ghost" data-action="import">Importer</button></div><input type="file" id="import-file" accept="application/json,.json" hidden></section>' +
     '<section class="card"><h2>Affichage</h2><label class="check"><input type="checkbox" data-change="hide"' + (S.settings.hide ? ' checked' : '') + '> Mode discret (montants floutés)</label><button class="btn ghost" data-action="tab-reorder">' + icon('repeat') + ' Ranger mes comptes (glisser-déposer)</button></section>' +
-    '<section class="card"><h2>Cours de bourse</h2><p class="muted" style="margin:0;line-height:1.5">Pour votre sécurité, la page ne peut pas se connecter elle-même aux sites de bourse. ' + (Store.db ? 'Deux façons simples de tenir les cours à jour : les saisir tous sur un seul écran (« Mettre à jour les cours »), ou demander à Claude, dans la conversation où Bloom a été créé, de « mettre à jour les cours de Bloom » : il les cherche à partir des codes ISIN et les enregistre pour vous.' : 'Saisissez-les tous sur un seul écran avec « Mettre à jour les cours » : un lien ouvre la cotation de chaque ligne.') + '</p></section>' +
+    '<section class="card"><h2>Cours de bourse</h2><p class="muted" style="margin:0;line-height:1.5">Pour votre sécurité, la page ne peut pas se connecter elle-même aux sites de bourse. ' + (Store.db ? 'Deux façons simples de tenir les cours à jour : les saisir tous sur un seul écran (« Mettre à jour les cours »), ou demander à Claude, dans la conversation où lrtfinance a été créé, de « mettre à jour les cours de lrtfinance » : il les cherche à partir des codes ISIN et les enregistre pour vous.' : 'Saisissez-les tous sur un seul écran avec « Mettre à jour les cours » : un lien ouvre la cotation de chaque ligne.') + '</p></section>' +
     '<section class="card"><h2>Petit lexique</h2>' + LEXIQUE.map((t) => '<details><summary style="padding:10px 0;font-weight:600;cursor:pointer;border-top:1px solid var(--line)">' + esc(t[0]) + '</summary><p class="muted" style="margin:0 0 10px;line-height:1.5">' + esc(t[1]) + '</p></details>').join('') + '</section>' +
     '<section class="card"><h2>Données</h2><div class="grid2"><button class="btn ghost" data-action="load-demo">Recharger l’exemple</button><button class="btn danger" data-action="reset">Tout effacer</button></div>' +
-    '<span class="muted small">Bloom ne donne pas de conseil en investissement : les analyses et projections reposent sur vos chiffres et vos hypothèses.</span></section>';
+    '<span class="muted small">lrtfinance ne donne pas de conseil en investissement : les analyses et projections reposent sur vos chiffres et vos hypothèses.</span></section>';
 }
 
-/* ===== Bloom — actions, formulaires métier, données d'exemple, démarrage ===== */
+/* ===== lrtfinance — actions, formulaires métier, données d'exemple, démarrage ===== */
 const TYPE_OPTIONS = Object.keys(L.ACCOUNT_TYPES).map((k) => ({ v: k, l: L.ACCOUNT_TYPES[k].label }));
 const FREQ_OPTIONS = [{ v: 'mois', l: 'Par mois' }, { v: 'trimestre', l: 'Par trimestre' }, { v: 'semestre', l: 'Par semestre' }, { v: 'an', l: 'Par an' }];
 const MONTH_OPTIONS = [{ v: '', l: 'Non précisé' }].concat(MONTHS.map((x, i) => ({ v: String(i + 1), l: x.replace(/^./, (c) => c.toUpperCase()) })));
@@ -2899,7 +3561,12 @@ function positionForm(acc, p) {
       { name: 'qty', label: 'Quantité', type: 'number', value: p.qty, required: true },
       { name: 'pru', label: 'Prix d’achat moyen (PRU, €)', type: 'number', value: p.pru, help: 'Montant investi ÷ quantité, frais compris. Il figure sur votre relevé de portefeuille.' },
       { name: 'price', label: 'Cours actuel (€)', type: 'number', optional: true, value: p.price, help: 'Le dernier cours connu.' }
-    ].filter((f) => f.type !== 'section' || f.label),
+    ].concat(crypto ? [] : [
+      { type: 'section', label: '🧭 Pour l’analyse de diversification', help: 'Facultatif : les ETF connus et les grandes actions sont reconnus tout seuls.' + (p.name ? ' Actuellement : ' + esc(L.positionExposure(p).label) + '.' : '') },
+      { name: 'profile', label: 'C’est…', type: 'select', value: p.profile || 'auto', options: [{ v: 'auto', l: 'Automatique (je laisse deviner)' }].concat(Object.keys(L.INDEXES).map((k) => ({ v: k, l: L.INDEXES[k].label }))).concat([{ v: 'stock', l: 'Une action d’entreprise (je précise ci-dessous)' }]) },
+      { name: 'zone', label: 'Zone de l’entreprise (pour une action)', type: 'select', value: p.zone || 'auto', options: [{ v: 'auto', l: 'Automatique' }].concat(Object.keys(L.ZONES).filter((k) => k !== 'na').map((k) => ({ v: k, l: L.ZONES[k].emoji + ' ' + L.ZONES[k].label }))) },
+      { name: 'sector', label: 'Secteur (pour une action)', type: 'select', value: p.sector || 'auto', options: [{ v: 'auto', l: 'Automatique' }].concat(Object.keys(L.SECTORS).filter((k) => k !== 'na').map((k) => ({ v: k, l: L.SECTORS[k].emoji + ' ' + L.SECTORS[k].label }))) }
+    ]).filter((f) => f.type !== 'section' || f.label),
     onSubmit(v) {
       if (!v.name) return 'Donnez un nom à la ligne.';
       if (!(v.qty > 0)) return 'La quantité doit être positive.';
@@ -2936,7 +3603,7 @@ function planForm(acc, pl) {
   const posOpts = (acc.positions || []).map((p) => ({ v: p.id, l: 'Acheter ' + p.name }));
   openForm({
     title: isNew ? 'Versement programmé' : 'Modifier le versement programmé',
-    intro: 'Chaque mois, à la date choisie, Bloom ajoute tout seul ce versement' + (posOpts.length ? ' (achat au dernier cours connu : quantité et prix moyen recalculés)' : '') + ' et l’inscrit dans le budget en épargne.',
+    intro: 'Chaque mois, à la date choisie, lrtfinance ajoute tout seul ce versement' + (posOpts.length ? ' (achat au dernier cours connu : quantité et prix moyen recalculés)' : '') + ' et l’inscrit dans le budget en épargne.',
     fields: [
       { name: 'amount', label: 'Montant chaque mois (€)', type: 'number', value: pl.amount, required: true },
       posOpts.length ? { name: 'positionId', label: 'Que faire de l’argent ?', type: 'select', options: posOpts.concat([{ v: '', l: 'Le laisser en liquidités / fonds euros' }]), value: pl.positionId } : { type: 'section', label: '' },
@@ -2970,7 +3637,7 @@ function runPlans(announce) {
 }
 
 /* ---------- familles (livrets, bourse, or…) ---------- */
-const EMOJIS = ['💶', '🐷', '💰', '🏦', '🛡️', '📈', '🪙', '💎', '🥇', '🏡', '🏢', '🌱', '🎓', '👶', '💼', '🚗', '✈️', '🎨', '🍷', '⌚', '🖼️', '🎁', '🧸', '🌍', '🔒', '🐣', '☂️', '✨'];
+const EMOJIS = ['💶', '🐷', '💰', '🏦', '🛡️', '📈', '🪙', '💎', '🥇', '🏡', '🏢', '🌱', '🎓', '👶', '💼', '🚗', '✈️', '🎨', '🍷', '⌚', '🖼️', '🎁', '🧸', '🌍', '🔒', '🐣', '☂️', '✨', '🛒', '🍽️', '👗', '💊', '📺', '🏠', '🐾', '🏋️', '🧾', '⛽', '💡', '📚'];
 const FAMILY_COLORS = ['#D94F86', '#7E5BC4', '#F4A68B', '#2E9C78', '#E0B341', '#5B6BD9', '#C9A227', '#8FA3B8'];
 const SUGGESTED = [
   { label: 'Épargne salariale (PEE, PERCO)', emoji: '💼' }, { label: 'Or et métaux', emoji: '🥇' }, { label: 'SCPI (pierre-papier)', emoji: '🏢' },
@@ -3079,7 +3746,7 @@ function propertyForm(p) {
       Object.assign(bankField(ln.bank, 'Banque / compte où la mensualité est prélevée'), { name: 'l_bank' }),
       { name: 'l_day', label: 'Jour du prélèvement', type: 'number', optional: true, value: ln.day },
       { name: 'l_payer', label: 'Qui paie la mensualité ?', type: 'select', options: payerOptions(), value: ln.payer || 'commun', help: '« Commun » = divisé selon les quotes-parts ci-dessus.' },
-      { name: 'l_bankCrd', label: 'Capital restant dû selon la banque (€, facultatif)', type: 'number', optional: true, value: ln.bankCrd, help: 'Lu sur votre tableau d’amortissement : Bloom repart de ce chiffre pour être exact au centime.' },
+      { name: 'l_bankCrd', label: 'Capital restant dû selon la banque (€, facultatif)', type: 'number', optional: true, value: ln.bankCrd, help: 'Lu sur votre tableau d’amortissement : lrtfinance repart de ce chiffre pour être exact au centime.' },
       { name: 'l_bankCrdDate', label: '… à la date de', type: 'month', value: ln.bankCrdDate },
       { name: 'note', label: 'Notes', type: 'textarea', value: p.note }
     ],
@@ -3101,12 +3768,12 @@ function estimateForm(p) {
   const s = L.propertyStats(p, nowKey());
   openForm({
     title: 'Estimer la valeur de ' + p.name,
-    intro: 'Trois sources gratuites pour connaître la valeur d’aujourd’hui :<br>• <a href="https://explore.data.gouv.fr/fr/immobilier" target="_blank" rel="noopener">DVF (data.gouv.fr)</a> : les prix réellement payés pour les ventes près de chez vous, bien par bien.<br>• <a href="https://www.meilleursagents.com/prix-immobilier/" target="_blank" rel="noopener">MeilleursAgents</a> : un prix moyen au m² par rue.<br>• <a href="https://www.immobilier.notaires.fr/fr/prix-immobilier" target="_blank" rel="noopener">Les notaires de France</a> : les prix médians par ville.<br>Notez le prix au m² de votre quartier : Bloom le multiplie par votre surface. Ajustez ensuite selon l’état du bien (travaux récents, étage, extérieur…).',
+    intro: 'Trois sources gratuites pour connaître la valeur d’aujourd’hui :<br>• <a href="https://explore.data.gouv.fr/fr/immobilier" target="_blank" rel="noopener">DVF (data.gouv.fr)</a> : les prix réellement payés pour les ventes près de chez vous, bien par bien.<br>• <a href="https://www.meilleursagents.com/prix-immobilier/" target="_blank" rel="noopener">MeilleursAgents</a> : un prix moyen au m² par rue.<br>• <a href="https://www.immobilier.notaires.fr/fr/prix-immobilier" target="_blank" rel="noopener">Les notaires de France</a> : les prix médians par ville.<br>Notez le prix au m² de votre quartier : lrtfinance le multiplie par votre surface. Ajustez ensuite selon l’état du bien (travaux récents, étage, extérieur…).',
     fields: [
       { name: 'surface', label: 'Surface (m²)', type: 'number', value: p.surface },
       { name: 'pricePerM2', label: 'Prix au m² du quartier (€)', type: 'number', value: p.pricePerM2 },
       { name: 'revalPct', label: 'Ou : évolution annuelle depuis l’achat (%)', type: 'number', optional: true, value: p.revalPct, help: 'Ex. 2 % par an. Sert de deuxième repère.' },
-      { name: 'value', label: 'Valeur retenue (€)', type: 'number', optional: true, value: p.value, help: 'Vide = Bloom prend l’estimation au m². Actuellement : ' + esc(money(s.value)) + (s.estimates.length ? ' · repères : ' + s.estimates.map((e) => esc(e.label) + ' ' + esc(money(e.value))).join(' · ') : '') }
+      { name: 'value', label: 'Valeur retenue (€)', type: 'number', optional: true, value: p.value, help: 'Vide = lrtfinance prend l’estimation au m². Actuellement : ' + esc(money(s.value)) + (s.estimates.length ? ' · repères : ' + s.estimates.map((e) => esc(e.label) + ' ' + esc(money(e.value))).join(' · ') : '') }
     ],
     onSubmit(v) { commit((st) => Object.assign(st.properties.find((x) => x.id === p.id), v)); toast('Estimation mise à jour'); }
   });
@@ -3297,10 +3964,12 @@ function catForm(c) {
     fields: [
       { name: 'name', label: 'Nom', value: c.name, required: true },
       { name: 'target', label: 'Plafond mensuel par défaut (€)', type: 'number', value: c.target, help: '0 = pas de plafond' },
-      { name: 'kind', label: 'Type', type: 'select', options: [{ v: 'depense', l: 'Dépense' }, { v: 'epargne', l: 'Épargne / placement' }], value: c.kind || 'depense' }
+      { name: 'kind', label: 'Type', type: 'select', options: [{ v: 'depense', l: 'Dépense' }, { v: 'epargne', l: 'Épargne / placement' }], value: c.kind || 'depense' },
+      { type: 'raw', html: emojiPicker(catEmoji(c)) }
     ],
     onSubmit(v) {
       if (!v.name) return 'Nommez la catégorie.';
+      v.emoji = pickedEmoji();
       commit((st) => { if (isNew) st.budget.categories.push(Object.assign({ id: L.uid('cat') }, v)); else Object.assign(st.budget.categories.find((x) => x.id === c.id), v); });
     },
     onDelete: isNew ? null : () => {
@@ -3471,7 +4140,7 @@ function pricesForm() {
   const oldest = rows.reduce((o, r) => (!r.p.priceDate || (o && r.p.priceDate < o) ? (r.p.priceDate || '') : o), null);
   openForm({
     title: 'Mettre à jour les cours',
-    intro: 'Saisissez le cours actuel de chaque ligne (en €) ; le lien ouvre la cotation.' + (oldest ? ' Plus ancien cours : ' + esc(fmtDate(oldest)) + '.' : '') + (Store.db ? '<br><b>Encore plus simple :</b> demandez à Claude, dans la conversation où Bloom a été créé, de « mettre à jour les cours de Bloom ». Il retrouve chaque cours à partir du code ISIN et l’enregistre ici.' : ''),
+    intro: 'Saisissez le cours actuel de chaque ligne (en €) ; le lien ouvre la cotation.' + (oldest ? ' Plus ancien cours : ' + esc(fmtDate(oldest)) + '.' : '') + (Store.db ? '<br><b>Encore plus simple :</b> demandez à Claude, dans la conversation où lrtfinance a été créé, de « mettre à jour les cours de lrtfinance ». Il retrouve chaque cours à partir du code ISIN et l’enregistre ici.' : ''),
     noFocus: true,
     fields: rows.map(({ a, p }) => ({ name: 'px_' + p.id, label: p.name + ' · ' + a.name, type: 'number', optional: true, value: p.price,
       help: (p.priceDate ? 'Dernière mise à jour : ' + esc(fmtDate(p.priceDate)) + ' · ' : '') + '<a href="' + esc(quoteLink(p)) + '" target="_blank" rel="noopener">voir le cours' + (p.isin || p.ticker || p.cgId ? ' de ' + esc(p.isin || p.ticker || p.cgId) : '') + '</a>' })),
@@ -3604,7 +4273,7 @@ function dossierForm() {
 }
 function dossierDoc() {
   const pr = U.dossier;
-  return window.BloomDossier.buildDoc(S, nowKey(), { price: L.num(pr.price), notaryPct: L.num(pr.notaryPct), works: L.num(pr.works), apport: L.num(pr.apport), rate: L.num(pr.rate), years: L.num(pr.years) || 25, insurancePct: L.num(pr.insurancePct) });
+  return window.LrtDossier.buildDoc(S, nowKey(), { price: L.num(pr.price), notaryPct: L.num(pr.notaryPct), works: L.num(pr.works), apport: L.num(pr.apport), rate: L.num(pr.rate), years: L.num(pr.years) || 25, insurancePct: L.num(pr.insurancePct) });
 }
 function previewDossier() {
   let doc;
@@ -3613,7 +4282,7 @@ function previewDossier() {
   openForm({
     title: 'Aperçu du dossier',
     cls: 'pdf-preview',
-    intro: pages.length + ' page' + (pages.length > 1 ? 's' : '') + '. Vérifiez les chiffres avant d’enregistrer : pour corriger une information, modifiez-la dans Bloom puis recréez le dossier.',
+    intro: pages.length + ' page' + (pages.length > 1 ? 's' : '') + '. Vérifiez les chiffres avant d’enregistrer : pour corriger une information, modifiez-la dans lrtfinance puis recréez le dossier.',
     noFocus: true,
     fields: [{ type: 'raw', html: '<div class="pdf-pages">' + pages.map((p, i) => '<div class="pdf-sheet"><span class="pdf-num">Page ' + (i + 1) + '</span>' + p + '</div>').join('') + '</div><button type="button" class="btn ghost" data-action="dossier">' + icon('edit') + ' Modifier le projet</button>' }],
     submit: 'Enregistrer le PDF',
@@ -3643,7 +4312,7 @@ async function makeDossier() {
 /* ---------- export / import ---------- */
 async function exportData() {
   const json = JSON.stringify(S, null, 2);
-  const filename = 'bloom-sauvegarde-' + todayStr() + '.json';
+  const filename = 'lrtfinance-sauvegarde-' + todayStr() + '.json';
   try {
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
     if (dl) { await dl.save({ filename, data: json }); toast('Sauvegarde enregistrée'); return; }
@@ -3665,7 +4334,7 @@ function importData(file) {
       const data = L.normalizeState(JSON.parse(String(r.result)));
       if (!data.people.length) throw new Error('format');
       confirmBox('Importer cette sauvegarde ?', 'Les données actuelles seront remplacées par celles du fichier.', 'Importer', () => { commit((st) => { Object.keys(st).forEach((k) => delete st[k]); Object.assign(st, data, { setupDone: true }); }); toast('Sauvegarde importée'); });
-    } catch (e) { toast('Ce fichier n’est pas une sauvegarde Bloom valide.'); }
+    } catch (e) { toast('Ce fichier n’est pas une sauvegarde lrtfinance valide.'); }
   };
   r.readAsText(file);
 }
@@ -3773,6 +4442,7 @@ function demoState(names) {
   st.budget.months[K].targets = {};
   st.budget.months[K].transfersDone = {};
   st.settings.demo = true;
+  st.settings.bankRules = { Boursorama: { f: 30, m: 70 } };
   st.settings.classOrder = ['liquidites', 'epargne', 'av', 'actions', 'crypto', 'immo', 'autres'];
   return st;
 }
@@ -3818,7 +4488,7 @@ const ACTIONS = {
   'edit-plan'(d) { const a = S.accounts.find((x) => x.id === U.accountId); planForm(a, a.plans.find((p) => p.id === d.id)); },
   dossier() { dossierForm(); },
   'add-property'() { propertyForm(); },
-  'open-property'(d) { U.propertyId = d.id; render(); window.scrollTo(0, 0); },
+  'open-property'(d) { U.propertyId = d.id || d.v; render(); window.scrollTo(0, 0); },
   'goto-property'(d) { U.tab = 'immo'; U.propertyId = d.id; render(); window.scrollTo(0, 0); },
   'close-property'() { U.propertyId = null; render(); },
   'edit-property'(d) { propertyForm(S.properties.find((p) => p.id === d.id)); },
@@ -3861,10 +4531,30 @@ const ACTIONS = {
   'add-income'() { incomeForm(); },
   'edit-income'(d) { incomeForm(S.budget.months[U.month].incomes.find((o) => o.id === d.id)); },
   journal(d) { U.journal = d.v; render(); },
+  bsub(d) { U.bsub = d.v; U.budgetView = null; render(); },
+  'cat-sheet'(d) { catSheet(d.v); },
+  'edit-op-sheet'(d) { const op = ((S.budget.months[U.month] || {}).ops || []).find((o) => o.id === d.id); if (op) opForm(op); },
+  'journal-cat'(d) { closeModal(); U.bsub = 'journal'; U.journal = 'c:' + d.v; render(); window.scrollTo(0, 0); },
+  'pay-toggle'(d) {
+    const key = d.month || U.month;
+    const b = L.transfersForMonth(S, key).banks.find((x) => x.bank === d.bank);
+    if (!b) return;
+    const now = !(b.paidBy || {})[d.pid];
+    commit((st) => { st.adjust = st.adjust || {}; st.adjust[key] = L.setPersonPaid(st.adjust[key], d.bank, d.pid, now, Object.keys(b.paidBy)); });
+    if (now) toast('✅ ' + person(d.pid).name + ' → ' + d.bank + ' : virement noté');
+  },
+  'rule-form'() { ruleForm(); },
+  'bank-rule'(d) { bankRuleForm(d.bank); },
+  'month-go'(d) { U.month = d.v; if (U.tab === 'accueil') U.tab = 'foyer'; render(); window.scrollTo(0, 0); },
+  classify(d) { const a = S.accounts.find((x) => x.id === d.acc); if (!a) return; const p = (a.positions || []).find((x) => x.id === d.id); U.tab = 'actifs'; U.accountId = a.id; render(); if (p) positionForm(a, p); },
+  'tour-start'() { closeModal(); tourGo(0); },
+  'tour-go'(d) { tourGo(Number(d.v)); },
+  'tour-end'() { U.tour = null; U.tab = 'accueil'; commit((st) => { st.settings.tourDone = true; }); window.scrollTo(0, 0); },
+  'hello-close'() { commit((st) => { st.settings.tourDone = true; }); },
   'add-folder'() { folderForm(); },
   'edit-folder'(d) { folderForm(S.folders.find((f) => f.id === d.id)); },
-  'add-item'(d) { itemForm(S.folders.find((f) => f.id === d.folder)); },
-  'edit-item'(d) { const f = S.folders.find((x) => x.id === d.folder); itemForm(f, f.items.find((i) => i.id === d.id)); },
+  'add-item'(d) { U.openFolder = 'folder:' + d.folder; itemForm(S.folders.find((f) => f.id === d.folder)); },
+  'edit-item'(d) { U.openFolder = 'folder:' + d.folder; const f = S.folders.find((x) => x.id === d.folder); itemForm(f, f.items.find((i) => i.id === d.id)); },
   'foyer-filter'(d) { U.foyerFilter = d.v; render(); },
   'commun-mode'(d) { commit((st) => { st.settings.communMode = d.v; }); },
   'add-person'() { personForm(); },
@@ -3884,7 +4574,7 @@ const ACTIONS = {
   export() { exportData(); },
   import() { const f = $('#import-file'); if (f) f.click(); },
   'load-demo'() { confirmBox('Recharger l’exemple ?', 'Vos données actuelles seront remplacées par l’exemple.', 'Recharger', () => { const names = { f: (S.people[0] || {}).name, m: (S.people[1] || {}).name, c: (S.people.find((p) => p.role === 'Enfant') || {}).name, cy: (S.people.find((p) => p.role === 'Enfant') || {}).birthYear }; replaceState(demoState(names)); }); },
-  reset() { confirmBox('Tout effacer ?', 'Comptes, biens, budget et objectifs seront supprimés. Pensez à exporter une sauvegarde avant.', 'Tout effacer', () => { const names = { f: (S.people[0] || {}).name, m: (S.people[1] || {}).name, c: (S.people.find((p) => p.role === 'Enfant') || {}).name, cy: (S.people.find((p) => p.role === 'Enfant') || {}).birthYear }; replaceState(emptyState(names)); U.tab = 'accueil'; render(); }); },
+  reset() { confirmBox('Tout effacer ?', 'Comptes, biens, budget et objectifs seront supprimés. Pensez à exporter une sauvegarde avant.', 'Tout effacer', () => { const names = { f: (S.people[0] || {}).name, m: (S.people[1] || {}).name, c: (S.people.find((p) => p.role === 'Enfant') || {}).name, cy: (S.people.find((p) => p.role === 'Enfant') || {}).birthYear }; replaceState(emptyState(names)); commit((st) => { st.settings.tourDone = true; }); U.tab = 'accueil'; render(); toast('Tout est effacé : ajoutez vos vrais comptes 🌱'); }); },
   'start-empty'() { const v = welcomeValues(); replaceState(emptyState(v)); },
   'close-modal'() { closeModal(); },
   'modal-bg'(d, el, ev) { if (ev.target === el) closeModal(); },
@@ -3902,7 +4592,7 @@ function onClick(ev) {
   fn(el.dataset, el, ev);
 }
 function onSubmit(ev) {
-  if (ev.target.id === 'welcome-form') { ev.preventDefault(); replaceState(demoState(welcomeValues())); toast('Exemple chargé : remplacez les montants par les vôtres quand vous voulez.'); return; }
+  if (ev.target.id === 'welcome-form') { ev.preventDefault(); replaceState(demoState(welcomeValues())); tourGo(0); return; }
   if (ev.target.id !== 'modal-form') return;
   ev.preventDefault();
   const ctx = formCtx;
@@ -3950,7 +4640,8 @@ onSortDone = (name, ids) => {
 function onKey(ev) {
   if (gripKey(ev)) return;
   if (ev.key === 'Escape' && $('#modal')) closeModal();
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('seg-arc')) { ev.preventDefault(); onClick({ target: ev.target, preventDefault() {} }); }
+  else if (ev.key === 'Escape' && U.tour !== null) ACTIONS['tour-end']();
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && (ev.target.classList.contains('seg-arc') || ev.target.classList.contains('pcard'))) { ev.preventDefault(); onClick({ target: ev.target, preventDefault() {} }); }
 }
 
 async function boot() {
@@ -3976,7 +4667,7 @@ async function boot() {
   if (S.setupDone && !U.readOnly) { if (runPlans(true)) render(); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-window.__bloom = { get state() { return S; }, U, L };
+window.__lrt = window.__bloom = { get state() { return S; }, U, L };
 let resizeTimer = null, lastW = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40 && !$('#modal')) { lastW = window.innerWidth; render(); } }, 250); });
 

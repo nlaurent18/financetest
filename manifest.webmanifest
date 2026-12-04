@@ -1,10 +1,10 @@
 {
-  "name": "Bloom · Patrimoine du foyer",
-  "short_name": "Bloom",
+  "name": "lrtfinance · Patrimoine du foyer",
+  "short_name": "lrtfinance",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FFF4F7",
-  "theme_color": "#FFF4F7",
+  "background_color": "#FCEEF3",
+  "theme_color": "#C93F7C",
   "lang": "fr",
   "icons": [
     {
