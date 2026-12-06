@@ -346,6 +346,8 @@ h2 .e,h1 .e,h3 .e{font-style:normal;margin-right:6px;font-family:'Apple Color Em
 .fab{background:linear-gradient(135deg,#D94F86,#B34AA8);bottom:calc(88px + env(safe-area-inset-bottom))}
 @media (min-width:900px){.nav{background:linear-gradient(180deg,#C93F7C 0%,#7E5BC4 100%)}}
 /* onglets internes (Budget) */
+.subtabs.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.subtabs.st4 button{font-size:12px;flex-direction:column;gap:1px;min-height:52px;line-height:1.15}
 .subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;border:1.5px solid var(--line2);border-radius:18px;padding:5px;position:sticky;top:112px;z-index:15}
 .subtabs button{min-height:46px;border:0;border-radius:13px;background:transparent;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .subtabs button[aria-pressed="true"]{background:var(--dark);color:#fff}
@@ -528,6 +530,31 @@ details.guide .linkbtn{margin-bottom:6px}
 .op-meta{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .scope-band{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line2);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.45}
 
+.paliers{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--bg);border:1.5px dashed var(--line2)}
+.paliers[hidden]{display:none}
+.pal-row{display:grid;grid-template-columns:1.25fr 1fr 1fr auto;gap:6px;align-items:end}
+.pal-row label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);min-width:0}
+.pal-row input{min-height:44px;border-radius:12px;border:1.5px solid var(--line2);padding:0 8px;font-size:15px;background:#fff;min-width:0;width:100%}
+.pal-check{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.envl{display:flex;flex-direction:column;gap:2px}
+.envr{display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1.5px solid var(--line);background:transparent;cursor:pointer;color:inherit;font:inherit;border-radius:12px}
+.envr:first-child{border-top:0}
+.envr:hover{background:var(--rose-soft)}
+.envr .emo{grid-row:span 2}
+.envr .bar2{grid-column:2/4;height:9px;border-radius:99px;background:#F3E3EA;overflow:hidden}
+.envr .bar2 i{display:block;height:100%;border-radius:99px}
+.envr .lft{font-size:12.5px;font-weight:700;white-space:nowrap}
+.bigsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.bigsum .fx{background:var(--bg);border:1.5px solid var(--line2);border-radius:12px;padding:6px 10px}
+.bigsum .tot{background:var(--dark);color:#fff;border-color:var(--dark)}
+.ex-g{border:1.5px solid var(--line2);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ex-g select{min-height:42px;border-radius:12px;border:1.5px solid var(--line2);padding:0 8px;font-size:14px;background:#fff}
+.ex-i{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0}
+.ex-i input{width:22px;height:22px;accent-color:var(--rose)}
+.ex-i .grow{flex:1;min-width:0}
+.ex-text{width:100%;min-height:260px;border-radius:14px;border:1.5px solid var(--line2);padding:12px;font-size:15px;font-family:inherit;line-height:1.45}
+.grid2.g3{grid-template-columns:1fr}
+@media (min-width:700px){.grid2.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -638,9 +665,67 @@ details.guide .linkbtn{margin-bottom:6px}
     const f = Math.pow(1 + r, j);
     return Math.max(0, balance * f - (pmt * (f - 1)) / r);
   }
+  /* ---------- prêts à paliers (Prêt Tout Habitat lissé…) : mensualités recopiées du tableau d'amortissement ---------- */
+  function loanSteps(loan) {
+    if (!loan || loan.mode !== 'paliers' || !Array.isArray(loan.steps)) return null;
+    const st = loan.steps.filter((x) => x && /^\d{4}-\d{2}/.test(String(x.from || '')) && num(x.payment) > 0)
+      .map((x) => ({ from: String(x.from).slice(0, 7), payment: num(x.payment), insurance: num(x.insurance) }))
+      .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+    return st.length ? st : null;
+  }
+  const MAX_MONTHS = 720;
+  /* Échéancier mois par mois : { key, balStart, pay, ins, interest, capital, bal } */
+  function loanSchedule(loan) {
+    const P = num(loan && loan.amount);
+    if (P <= 0) return [];
+    const r = num(loan.rate) / 100 / 12, start = String(loan.start || '2000-01').slice(0, 7);
+    const steps = loanSteps(loan), out = [];
+    if (!steps) {
+      const n = Math.round(num(loan.years) * 12), pmt = loanPayment(P, loan.rate, loan.years);
+      let bal = P;
+      for (let m = 0; m < n; m++) {
+        const i = bal * r, c = Math.min(bal, pmt - i), b0 = bal;
+        bal = Math.max(0, bal - c);
+        out.push({ key: addMonths(start, m), balStart: b0, pay: i + c, ins: num(loan.insurance), interest: i, capital: c, bal });
+      }
+      return out;
+    }
+    const bk = num(loan.bankCrd) > 0 && loan.bankCrdDate ? String(loan.bankCrdDate).slice(0, 7) : null;
+    let bal = P;
+    for (let m = 0; m < MAX_MONTHS; m++) {
+      const key = addMonths(start, m);
+      if (bk && key === bk) bal = num(loan.bankCrd); // on repart du restant dû lu chez la banque
+      if (bal <= 0.005) break;
+      let s = steps[0];
+      steps.forEach((x) => { if (x.from <= key) s = x; });
+      const i = bal * r, c = Math.min(bal, s.payment - i), b0 = bal;
+      bal = Math.max(0, bal - c);
+      out.push({ key, balStart: b0, pay: i + c, ins: s.insurance, interest: i, capital: c, bal });
+    }
+    return out;
+  }
+  function stepsStatus(loan, nowKey) {
+    const sch = loanSchedule(loan), P = num(loan.amount);
+    const start = String(loan.start || nowKey).slice(0, 7);
+    const k = Math.max(0, Math.min(sch.length, monthsBetween(start, nowKey)));
+    const cur = sch[k];
+    const crd = cur ? cur.balStart : 0;
+    const interestPaid = sum(sch.slice(0, k), (x) => x.interest), totalInterest = sum(sch, (x) => x.interest);
+    const insTotal = sum(sch, (x) => x.ins);
+    const steps = loanSteps(loan), next = steps.find((x) => x.from > nowKey) || null;
+    const neverEnds = sch.length >= MAX_MONTHS && sch[sch.length - 1].bal > 0.005;
+    return {
+      payment: cur ? cur.pay : 0, insurance: cur ? cur.ins : 0, total: cur ? cur.pay + cur.ins : 0, crd,
+      paidCapital: Math.max(0, P - crd), interestPaid, interestLeft: Math.max(0, totalInterest - interestPaid),
+      monthsLeft: sch.length - k, monthsPaid: k, endKey: sch.length ? addMonths(sch[sch.length - 1].key, 1) : start,
+      totalCost: totalInterest + insTotal, interestThisMonth: cur ? cur.interest : 0, capitalThisMonth: cur ? cur.capital : 0,
+      source: num(loan.bankCrd) > 0 && loan.bankCrdDate ? 'banque' : 'paliers', totalInterest, steps, nextStep: next, neverEnds
+    };
+  }
   /* État d'un crédit amortissable à mensualités constantes : au début, la mensualité
      rembourse surtout des intérêts (intérêts = capital restant × taux mensuel). */
   function loanStatus(loan, nowKey) {
+    if (loanSteps(loan) && num(loan.amount) > 0) return stepsStatus(loan, nowKey);
     if (!loan || num(loan.amount) <= 0) {
       return { payment: 0, insurance: 0, total: 0, crd: 0, paidCapital: 0, interestPaid: 0, interestLeft: 0, monthsLeft: 0, endKey: null, totalCost: 0, interestThisMonth: 0, capitalThisMonth: 0, source: 'none', monthsPaid: 0 };
     }
@@ -719,23 +804,95 @@ details.guide .linkbtn{margin-bottom:6px}
   function amortSplitByCalendarYear(loans) {
     const by = {};
     (loans || []).filter((l) => l && num(l.amount) > 0).forEach((l) => {
-      const n = Math.round(num(l.years) * 12), r = num(l.rate) / 100 / 12;
-      const pmt = loanPayment(l.amount, l.rate, l.years);
-      const st = parseMonth(l.start || '2000-01');
-      let bal = num(l.amount);
-      for (let m = 0; m < n; m++) {
-        const y = st.y + Math.floor((st.m - 1 + m) / 12);
-        const o = by[y] || (by[y] = { year: y, interest: 0, capital: 0, crdEnd: 0 });
-        const i = bal * r, c = Math.min(bal, pmt - i);
-        o.interest += i; o.capital += c; bal -= c;
-        if (m === n - 1 || (st.m - 1 + m) % 12 === 11) o.crdEnd += Math.max(0, bal); // reste dû au 31 décembre (ou à la dernière échéance)
-      }
+      const sch = loanSchedule(l);
+      sch.forEach((x, m) => {
+        const y = Number(x.key.slice(0, 4));
+        const o = by[y] || (by[y] = { year: y, interest: 0, capital: 0, crdEnd: 0, insurance: 0 });
+        o.interest += x.interest; o.capital += x.capital; o.insurance = (o.insurance || 0) + x.ins;
+        if (m === sch.length - 1 || x.key.slice(5) === '12') o.crdEnd += Math.max(0, x.bal); // reste dû au 31 décembre (ou à la dernière échéance)
+      });
     });
     const years = Object.keys(by).map(Number).sort((a, b) => a - b);
     if (!years.length) return [];
     const out = [];
-    for (let y = years[0]; y <= years[years.length - 1]; y++) out.push(by[y] || { year: y, interest: 0, capital: 0, crdEnd: 0 });
+    for (let y = years[0]; y <= years[years.length - 1]; y++) out.push(by[y] || { year: y, interest: 0, capital: 0, crdEnd: 0, insurance: 0 });
+    // cumuls : ce qui est déjà remboursé ne fait que monter
+    let cc = 0, ci = 0;
+    out.forEach((o) => { cc += o.capital; ci += o.interest; o.capCum = cc; o.intCum = ci; });
     return out;
+  }
+
+  /* Après les prêts : ce que chaque location rapportera chaque mois quand ses crédits seront remboursés
+     (loyer encaissé − charges du bien, avant impôts), et le calendrier des hausses de trésorerie. */
+  function afterLoans(state, nowKey) {
+    const props = (state.properties || []).map((p) => {
+      const s = propertyStats(p, nowKey);
+      const loans = s.loans || propertyLoans(p);
+      const ends = loans.map((l) => ({ label: l.label || 'Prêt', st: loanStatus(l, nowKey) })).filter((x) => x.st.crd > 0.5 || x.st.total > 0);
+      const lastEnd = ends.map((x) => x.st.endKey).filter(Boolean).sort().pop() || null;
+      const rental = p.kind === 'locatif';
+      const now = s.cashflow;
+      const after = rental ? s.rentEff - s.chargesMonthly : -s.chargesMonthly;
+      return { id: p.id, name: p.name, kind: p.kind, rental, owners: p.owners || {}, now, after, gain: after - now, lastEnd, ends: ends.map((x) => ({ label: x.label, endKey: x.st.endKey, monthly: x.st.total })) };
+    });
+    const events = [];
+    props.forEach((p) => p.ends.forEach((e) => { if (e.endKey && e.monthly > 0) events.push({ key: e.endKey, prop: p.name, loan: e.label, monthly: e.monthly, rental: p.rental }); }));
+    events.sort((a, b) => (a.key < b.key ? -1 : 1));
+    let run = 0;
+    events.forEach((e) => { run += e.monthly; e.cumul = run; });
+    return { props, events, rentNow: sum(props.filter((p) => p.rental), (p) => p.now), rentAfter: sum(props.filter((p) => p.rental), (p) => p.after) };
+  }
+
+  /* ---------- saisie express : lire une note du téléphone (« Appart 1 : - 405€ : prêt … ») ---------- */
+  const BANKS = [[/cr[ée]dit\s*agricole|\bca\b/i, 'Crédit Agricole'], [/banque\s*postale?|la\s*poste/i, 'La Banque Postale'], [/boursorama|bourso/i, 'Boursorama'],
+    [/soci[ée]t[ée]\s*g[ée]n[ée]rale|\bsg\b/i, 'Société Générale'], [/caisse\s*d.?[ée]pargne/i, 'Caisse d’Épargne'], [/\blcl\b/i, 'LCL'], [/\bbnp/i, 'BNP Paribas'],
+    [/cr[ée]dit\s*mutuel/i, 'Crédit Mutuel'], [/\bcic\b/i, 'CIC'], [/fortuneo/i, 'Fortuneo'], [/hello\s*bank/i, 'Hello bank!'], [/revolut/i, 'Revolut'], [/n26/i, 'N26'], [/banque\s*populaire/i, 'Banque Populaire']];
+  function bankName(txt) { const b = BANKS.find((x) => x[0].test(String(txt || ''))); return b ? b[1] : null; }
+  const cap = (t) => { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+  function parseNote(text) {
+    const out = { bank: null, groups: [], rents: [], halfSplit: false, total: 0 };
+    let g = null;
+    String(text || '').split(/\r?\n/).forEach((raw) => {
+      const line = raw.replace(/ /g, ' ').trim();
+      if (!line) return;
+      const item = line.match(/^[-–—•*·]\s*(\d+(?:[ .]\d{3})*(?:[.,]\d+)?)\s*(?:€|eur(?:os?)?)?\s*[:\-–]?\s*(.*)$/i);
+      if (item) {
+        let label = item[2].replace(/^[:\-–\s]+/, '').trim(), bank = null, provider = null;
+        label = label.replace(/\(\s*([^)]*?)\s*\)/g, (m0, inner) => { const b = bankName(inner); if (b) bank = b; else if (inner) provider = cap(inner); return ' '; }).replace(/\s+/g, ' ').trim();
+        const amount = num(item[1].replace(/ /g, ''));
+        if (!(amount > 0)) return;
+        if (!g) { g = { name: 'Charges', items: [] }; out.groups.push(g); }
+        g.items.push({ label: cap(label || 'Charge'), amount, bank: bank || out.bank, provider });
+        out.total += amount;
+        return;
+      }
+      if (/^=/.test(line)) return; // sous-total
+      if (/location|loyer/i.test(line)) {
+        const after = line.split('=').slice(1).join('=') || line.replace(/^[^:]*:/, '');
+        (after.match(/\d+(?:[.,]\d+)?/g) || []).forEach((n0, i, all) => { if (all.length === 1 || i < all.length) out.rents.push(num(n0)); });
+        if (out.rents.length > 1) { const s0 = out.rents.slice(0, -1).reduce((a, b) => a + b, 0); if (Math.abs(s0 - out.rents[out.rents.length - 1]) < 0.01) out.rents.pop(); }
+        return;
+      }
+      if (/\/\s*2\b|chacun|50\s*\/\s*50|moiti[ée]/i.test(line)) { out.halfSplit = true; return; }
+      if (/^sur\s+/i.test(line) && !/\d/.test(line)) { out.bank = bankName(line) || cap(line.replace(/^sur\s+/i, '')); return; }
+      const head = line.match(/^(.*?)\s*:\s*$/);
+      if (head && !/\d+\s*€/.test(line) && !/total|donc/i.test(line)) {
+        const par = head[1].match(/\(\s*([^)]+?)\s*\)/);
+        let name = par ? par[1] : head[1];
+        name = cap(name.replace(/[()]/g, '').trim()) || 'Charges';
+        g = { name, items: [] }; out.groups.push(g);
+      }
+    });
+    out.groups = out.groups.filter((x) => x.items.length);
+    return out;
+  }
+  const normName = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/appartement/g, 'appart').replace(/[^a-z0-9]+/g, ' ').trim();
+  function matchProperty(groupName, props) {
+    const g = normName(groupName);
+    if (!g) return null;
+    const exact = (props || []).find((p) => normName(p.name) === g);
+    if (exact) return exact;
+    return (props || []).find((p) => { const n = normName(p.name); return n && (n.indexOf(g) >= 0 || g.indexOf(n) >= 0); }) || null;
   }
 
   /* ---------- comptes & positions ---------- */
@@ -1287,7 +1444,8 @@ details.guide .linkbtn{margin-bottom:6px}
     const unplanned = [], removed = [];
     const bankOf = (name) => {
       const b = String(name || '').trim() || NO_BANK;
-      return banks[b] || (banks[b] = { bank: b, planned: 0, total: 0, items: [], byPerson: {}, day: null });
+      const k = normName(b) || b; // « Crédit agricole » et « Crédit Agricole » = le même compte
+      return banks[k] || (banks[k] = { bank: b, planned: 0, total: 0, items: [], byPerson: {}, day: null });
     };
     const addItem = (bk, it) => {
       bk.items.push(it);
@@ -1970,7 +2128,7 @@ details.guide .linkbtn{margin-bottom:6px}
 
   const api = {
     ACCOUNT_TYPES, CLASSES, num, round2, sum, uid, addBuy,
-    propertyLoans, loansStatus, amortSplitByCalendarYear, shareForPerson, catTarget, transferLineActive, recurringTransferLines,
+    propertyLoans, loansStatus, amortSplitByCalendarYear, loanSchedule, loanSteps, afterLoans, parseNote, matchProperty, bankName, normName, shareForPerson, catTarget, transferLineActive, recurringTransferLines,
     extractJson, pickYahooQuote, parseYahooChart, toEur, YAHOO_SECTORS, isinZone,
     monthKey, addMonths, monthsBetween, daysInMonth, toMonthly,
     shareOf, ownersTotal, loanPayment, remainingAfter, loanStatus, amortizationByYear,
@@ -2313,7 +2471,7 @@ const U = {
   actCls: 'all', reorder: false, budgetView: null,
   fut: { monthly: null, rate: null, preset: 'mine', years: 20, inflation: 2, fee: 0.5, delay: 5 },
   dossier: { price: '', apport: '', works: 0, notaryPct: 8, rate: 3.3, years: 25, insurancePct: 0.3 },
-  sync: 'local', readOnly: false, bsub: 'mois', tour: null
+  sync: 'local', readOnly: false, bsub: 'simple', tour: null, simu: { amount: 200000, rate: 3.5, years: 25, ins: 30, max: '' }
 };
 
 /* ---------- format ---------- */
@@ -3256,6 +3414,7 @@ function immoView() {
     helpCard('immo', 'Comment remplir un bien ?', '<ol><li><b>« + Bien »</b> : son nom, son usage (résidence, location) et <b>la part de chacun</b> (un bouton « 50 / 50 » remplit les cases).</li><li><b>L’achat</b> : prix, frais de notaire, et <b>l’apport de chacun</b> (ce que chacun a mis de sa poche).</li><li><b>Les prêts</b> : vous pouvez en ajouter plusieurs (prêt principal, PTZ, prêt employeur…) même s’ils ne finissent pas en même temps. Le montant, le taux et la durée sont sur votre offre de prêt.</li><li>Pour une location : le loyer <b>hors charges</b> et les <b>charges</b> payées par le locataire.</li></ol><div class="ex">Astuce : le « capital restant dû » de votre tableau d’amortissement rend le calcul exact au centime.</div>') +
     (props.length ? hero + '<div class="pgrid">' + rows.map((r) => propCard(r.p, now)).join('') + '</div>' + compare
       : '<div class="empty">🏡 Ajoutez votre résidence principale ou un investissement locatif : crédit, apport, assurance, charges, travaux… on calcule le cash-flow, la rentabilité et ce qu’il reste à rembourser.<button class="btn" data-action="add-property">Ajouter un bien</button></div>') +
+    simuCard() +
     '<section class="card"><div class="row"><h2><span class="e">💳</span>Autres crédits</h2><button class="btn small ghost" data-action="add-debt">' + icon('plus') + ' Crédit</button></div>' +
     (debts.length ? debts.map((d) => { const st = L.loanStatus(d, now); const done = L.num(d.amount) > 0 ? (L.num(d.amount) - st.crd) / L.num(d.amount) * 100 : 0; return '<button type="button" class="list-item" data-action="edit-debt" data-id="' + esc(d.id) + '" style="flex-wrap:wrap"><span class="grow"><b>' + esc(d.name) + '</b><span class="muted small">' + esc(ownersLabel(d.owners)) + ' · ' + pct(L.num(d.rate)) + ' · fin ' + esc(st.endKey ? monthLabel(st.endKey) : '—') + '</span></span><span class="end"><b>' + m(st.total) + '/mois</b><span class="muted small">reste ' + m(st.crd) + '</span></span><span class="flow" style="width:100%;height:8px"><i style="width:' + done.toFixed(1) + '%;background:#2E9C78"></i></span></button>'; }).join('') : '<span class="muted">Crédit auto, prêt étudiant, crédit conso… ils sont déduits du patrimoine net et repris dans les charges du foyer.</span>') + '</section>';
 }
@@ -3269,9 +3428,11 @@ function loanRow(p, it, now) {
   const notYet = ln.start && L.monthsBetween(now, ln.start) > 0;
   return '<button type="button" class="loan-row' + (it.crd <= 0 ? ' over' : '') + '" data-action="edit-loan" data-id="' + esc(ln.id) + '">' +
     '<span class="row"><b class="ellip">🏦 ' + esc(ln.label || 'Prêt') + '</b><b>' + (it.total > 0 ? m(it.total) + '<span class="muted small"> /mois</span>' : (it.crd <= 0 ? '<span class="badge b-ok">remboursé ✓</span>' : '')) + '</b></span>' +
-    '<span class="muted small">' + m(amt) + ' à ' + pct(L.num(ln.rate)) + ' sur ' + esc(L.num(ln.years)) + ' ans' + (ln.bank ? ' · ' + esc(ln.bank) : '') + ' · ' + (notYet ? 'commence en ' : 'fin ') + esc(notYet ? monthLabel(ln.start) : (it.endKey ? monthLabel(it.endKey) : '—')) + '</span>' +
+    '<span class="muted small">' + m(amt) + ' à ' + pct(L.num(ln.rate)) + (it.steps ? ' · mensualités de votre tableau d’amortissement' : ' sur ' + esc(L.num(ln.years)) + ' ans') + (ln.bank ? ' · ' + esc(ln.bank) : '') + ' · ' + (notYet ? 'commence en ' : 'fin ') + esc(notYet ? monthLabel(ln.start) : (it.endKey ? monthLabel(it.endKey) : '—')) + '</span>' +
     '<span class="flow" style="height:10px"><i style="width:' + done.toFixed(1) + '%;background:#2E9C78"></i></span>' +
-    '<span class="row small"><span class="muted">Remboursé ' + pct(done) + '</span><span>reste ' + m(it.crd) + '</span></span></button>';
+    '<span class="row small"><span class="muted">Remboursé ' + pct(done) + '</span><span>reste ' + m(it.crd) + '</span></span>' +
+    (it.steps ? '<span class="pp" style="margin-top:2px">' + it.steps.map((x) => '<span>📋 dès ' + esc(monthLabel(x.from)) + ' : ' + esc(money(x.payment)) + (x.insurance ? ' + ' + esc(money(x.insurance)) + ' ass.' : '') + '</span>').join('') + '</span>' : '') +
+    (it.neverEnds ? '<span class="small neg">⚠️ Avec ces mensualités le prêt ne se termine pas : ajoutez le palier suivant de votre tableau d’amortissement.</span>' : '') + '</button>';
 }
 function propertyDetail() {
   const p = S.properties.find((x) => x.id === U.propertyId);
@@ -3327,17 +3488,18 @@ function propertyDetail() {
         '<div class="split" style="height:26px"><i style="flex:' + s.loan.interestThisMonth.toFixed(2) + ';background:' + RED + '"></i><i style="flex:' + s.loan.capitalThisMonth.toFixed(2) + ';background:' + GREEN + '"></i></div>' +
         '<div class="grid2"><div class="tile" style="background:#FDE4E8"><span style="color:#A3233A">Intérêts (pour la banque)</span><b style="color:#A3233A">' + m(s.loan.interestThisMonth) + '</b><span class="muted" style="font-weight:500">' + pct(ip) + ' de la mensualité</span></div>' +
         '<div class="tile" style="background:#E6F5EF"><span style="color:#1F6E54">Capital (pour vous)</span><b style="color:#1F6E54">' + m(s.loan.capitalThisMonth) + '</b><span class="muted" style="font-weight:500">' + pct(100 - ip) + ' : votre dette baisse d’autant</span></div></div></div>' : '') +
-      '<div class="chart-wine"><b style="font-size:14px">Chaque année : intérêts payés et capital remboursé' + (s.loan.count > 1 ? ' (tous les prêts)' : '') + '</b>' +
+      '<div class="chart-wine"><b style="font-size:14px">Depuis le début : ce que vous avez remboursé' + (s.loan.count > 1 ? ' (tous les prêts)' : '') + ' ' + tipI('Les courbes s’additionnent d’année en année : elles ne peuvent que monter. Le vert grimpe de plus en plus vite (chaque année, une plus grosse part de la mensualité rembourse la dette) ; le rose ralentit (moins d’intérêts). Le pointillé blanc, c’est ce qu’il reste à rembourser.') + '</b>' +
       axisChart([
-        { values: split.map((y) => y.capital), color: '#86E3C0', area: 'rgba(134,227,192,.16)', width: 3.5 },
-        { values: split.map((y) => y.interest), color: '#FF9CC2', area: 'rgba(255,156,194,.16)', width: 3.5 }
-      ], split.map((y, i) => i).filter((i) => (i % 5 === 0 && split.length - 1 - i >= 3) || i === split.length - 1).map((i) => ({ i, text: String(split[i].year) })), { aria: 'Intérêts et capital remboursés chaque année', zero: true, marker: curIdx >= 0 ? curIdx : undefined, h: 230, dark: true, empty: 'Le graphique apparaît dès que le prêt dure plus d’un an.' }) +
-      '<div class="legend"><span><i class="dot" style="background:#86E3C0"></i>Capital remboursé dans l’année</span><span><i class="dot" style="background:#FF9CC2"></i>Intérêts payés dans l’année</span></div></div>' +
-      (split[curIdx] ? '<div class="alert info">' + icon('info') + '<span>En ' + y0 + ' : <b style="color:#A3233A">' + esc(money(split[curIdx].interest)) + ' d’intérêts</b> et <b style="color:#1F6E54">' + esc(money(split[curIdx].capital)) + ' de capital</b>. Chaque année, une plus grosse part de la mensualité rembourse vraiment votre dette.</span></div>' : '') +
+        { values: split.map((y) => y.crdEnd), color: '#FFFFFF', dash: true, width: 2 },
+        { values: split.map((y) => y.capCum), color: '#86E3C0', area: 'rgba(134,227,192,.16)', width: 3.5 },
+        { values: split.map((y) => y.intCum), color: '#FF9CC2', area: 'rgba(255,156,194,.16)', width: 3.5 }
+      ], split.map((y, i) => i).filter((i) => (i % 5 === 0 && split.length - 1 - i >= 5) || i === split.length - 1).map((i) => ({ i, text: String(split[i].year) })), { aria: 'Capital remboursé et intérêts payés depuis le début, et reste dû', zero: true, marker: curIdx >= 0 ? curIdx : undefined, h: 230, dark: true, empty: 'Le graphique apparaît dès que le prêt dure plus d’un an.' }) +
+      '<div class="legend"><span><i class="dot" style="background:#86E3C0"></i>Capital déjà remboursé (cumulé)</span><span><i class="dot" style="background:#FF9CC2"></i>Intérêts déjà payés (cumulés)</span><span><i class="dot" style="background:#fff;border:1px solid #999"></i>Reste dû</span></div></div>' +
+      (split[curIdx] ? '<div class="alert info">' + icon('info') + '<span>Fin ' + y0 + ' : vous aurez remboursé <b style="color:#1F6E54">' + esc(money(split[curIdx].capCum)) + ' de capital</b> et payé <b style="color:#A3233A">' + esc(money(split[curIdx].intCum)) + ' d’intérêts</b> depuis le début. Rien que cette année : ' + esc(money(split[curIdx].capital)) + ' de capital et ' + esc(money(split[curIdx].interest)) + ' d’intérêts.</span></div>' : '') +
       '<b style="font-size:14px">Sur toute la durée</b><div class="split" style="height:22px"><i style="flex:' + s.loan.amount + ';background:' + GREEN + '"></i><i style="flex:' + Math.max(0, s.loan.totalInterest).toFixed(0) + ';background:' + RED + '"></i></div>' +
       '<div class="legend"><span><i class="dot" style="background:' + GREEN + '"></i>Capital emprunté ' + m(s.loan.amount) + '</span><span><i class="dot" style="background:' + RED + '"></i>Coût des intérêts ' + m(s.loan.totalInterest) + '</span></div>' +
-      '<details><summary class="btn small ghost" style="display:inline-flex">Voir le tableau année par année</summary><div class="tbl-wrap"><table><thead><tr><th>Année</th><th>Intérêts</th><th>Capital</th><th>Reste dû fin d’année</th></tr></thead><tbody>' + split.map((y, i) => '<tr' + (i === curIdx ? ' class="cur"' : '') + '><td>' + y.year + '</td><td style="color:#A3233A">' + m(y.interest) + '</td><td style="color:#1F6E54">' + m(y.capital) + '</td><td>' + m(y.crdEnd) + '</td></tr>').join('') + '</tbody></table></div></details>' +
-      '<div class="small muted">Assurance ' + m(s.loan.insurance) + '/mois · intérêts déjà payés ' + m(s.loan.interestPaid) + ' · restant à payer ' + m(s.loan.interestLeft) + ' · ' + (s.loan.source === 'banque' ? 'recalé sur le capital restant dû de la banque' : 'calcul théorique (indiquez le capital restant dû de la banque pour être exact)') + '</div>'
+      '<details><summary class="btn small ghost" style="display:inline-flex">Voir le tableau année par année</summary><div class="tbl-wrap"><table><thead><tr><th>Année</th><th>Intérêts de l’année</th><th>Capital de l’année</th><th>Assurance</th><th>Reste dû fin d’année</th></tr></thead><tbody>' + split.map((y, i) => '<tr' + (i === curIdx ? ' class="cur"' : '') + '><td>' + y.year + '</td><td style="color:#A3233A">' + m(y.interest) + '</td><td style="color:#1F6E54">' + m(y.capital) + '</td><td>' + m(y.insurance || 0) + '</td><td>' + m(y.crdEnd) + '</td></tr>').join('') + '</tbody></table></div></details>' +
+      '<div class="small muted">Assurance ' + m(s.loan.insurance) + '/mois · intérêts déjà payés ' + m(s.loan.interestPaid) + ' · restant à payer ' + m(s.loan.interestLeft) + ' · ' + (s.loan.source === 'banque' ? 'recalé sur le capital restant dû de la banque' : s.loan.items.some((it) => it.steps) ? 'calculé avec les mensualités de votre tableau d’amortissement' : 'calcul théorique (indiquez le capital restant dû de la banque pour être exact)') + '</div>'
       : '<span class="muted">Pas de prêt sur ce bien. Touchez « + Prêt » pour en ajouter un (ou plusieurs : prêt principal, PTZ, prêt employeur…).</span>') + '</section>';
   return '<button class="back" data-action="close-property">' + icon('left') + ' Immobilier</button>' +
     '<section class="card dark"><span class="muted">' + esc(kindLabel(p.kind)) + ' · ' + esc(ownersLabel(p.owners)) + '</span><h1>' + esc(p.name) + '</h1>' +
@@ -3389,8 +3551,8 @@ function monthNav() {
   return '<div class="monthnav"><button class="ibtn" data-action="month" data-d="-1" aria-label="Mois précédent">' + icon('left') + '</button><h2>🗓️ ' + esc(monthLabel(U.month)) + '</h2><button class="ibtn" data-action="month" data-d="1" aria-label="Mois suivant">' + icon('right') + '</button></div>';
 }
 function budgetTabs() {
-  const t = U.bsub || 'mois';
-  return '<div class="subtabs" role="group" aria-label="Partie du budget">' + [['mois', '📊', 'Mon mois'], ['journal', '🧾', 'Journal'], ['virements', '💸', 'Virements & charges']].map((x) =>
+  const t = U.bsub || 'simple';
+  return '<div class="subtabs st4" role="group" aria-label="Partie du budget">' + [['simple', '✨', 'L’essentiel'], ['mois', '📊', 'Le détail'], ['journal', '🧾', 'Journal'], ['virements', '💸', 'Virements']].map((x) =>
     '<button type="button" data-action="bsub" data-v="' + x[0] + '" aria-pressed="' + (t === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>').join('') + '</div>';
 }
 /* Le budget se lit pour tout le foyer ou pour une personne (ses dépenses + sa part du commun), chacun avec ses plafonds */
@@ -3409,6 +3571,11 @@ function budgetView() {
   const head = '<div class="row"><h1><span class="e">💰</span>Budget</h1><button class="btn" data-action="quick">' + icon('bag') + ' Dépense</button></div>';
   const tools = '<div class="chips"><button class="chip" data-action="dup-month">' + icon('copy') + ' Dupliquer un mois</button><button class="chip" data-action="budget-cats">🎯 Catégories &amp; plafonds</button></div>';
   if (U.bsub === 'virements') return head + budgetTabs() + monthNav() + virementsView(key);
+  if (!month && autoMonthOk(key)) {
+    setTimeout(() => { if (!S.budget.months[key]) prepareMonth(key, true); }, 0);
+    return head + budgetTabs() + monthNav() + '<div class="empty">✨ Préparation de ' + esc(monthLabel(key)) + ' : enveloppes, revenus et charges du mois dernier…</div>';
+  }
+  if (U.bsub === 'simple' && month) return head + budgetTabs() + monthNav() + scopeBand() + simpleBudget(key, month);
   if (!month) {
     return head + budgetTabs() + monthNav() + '<div class="empty"><b style="color:var(--ink);font-size:16px">🌱 Ce mois n’est pas encore préparé.</b>' +
       '<button class="btn" data-action="prepare-month">✨ Préparer automatiquement</button><span class="small">Revenus' + (S.budget.months[prevKey] ? ' et plafonds de ' + esc(monthLabel(prevKey)) : '') + ' + charges fixes du foyer (crédits, abonnements…)</span>' +
@@ -3469,6 +3636,160 @@ function budgetView() {
     '<div class="repart"><div class="repart-donut">' + donut(savingsSegs, pct(st.savingsRate), 'épargnés', 160) + '</div><div class="legend2" style="pointer-events:none">' + savingsSegs.map((x) => '<button type="button" tabindex="-1"><i class="dot" style="background:' + x.color + '"></i><span class="grow">' + x.label + '</span><span class="pc">' + pct(x.value / tot * 100) + '</span><b>' + m(x.value) + '</b></button>').join('') + '</div></div></section>' +
     '<section class="card wine"><h2><span class="e">📅</span>Année ' + year + '</h2>' + barPairs(ys.map((y) => ({ label: monthShort(y.key).slice(0, 3), a: y.income, b: y.expenses, dim: !y.has, colorB: y.has && y.income && y.expenses > y.income ? '#FFD166' : null })), { aria: 'Revenus et dépenses par mois', cols: true, dark: true, a: '#86E3C0', b: '#FF9CC2' }) +
     '<div class="legend"><span><i class="dot" style="background:#86E3C0"></i>Revenus</span><span><i class="dot" style="background:#FF9CC2"></i>Dépenses</span><span><i class="dot" style="background:#FFD166"></i>Mois dépensé &gt; gagné</span></div></section></div>' + tools;
+}
+
+/* ---------- ✨ L'essentiel : enveloppes, placements, qui met combien ---------- */
+function simpleBudget(key, month) {
+  // les enveloppes = les dépenses de tous les jours ; les charges fixes (prêts, assurances…) sont comptées à part
+  const only = (keep) => Object.assign({}, S.budget, { months: Object.assign({}, S.budget.months, { [key]: Object.assign({}, month, { ops: month.ops.filter((o) => keep(!!(o.fixed || o.sourceId))) }) }) });
+  const st = L.monthStats(only((fx) => !fx), key, bScope());
+  const fixedSt = L.monthStats(only((fx) => fx), key, bScope());
+  const fixedOnly = new Set(fixedSt.cats.filter((c) => c.spent > 0).map((c) => c.id));
+  // une catégorie qui ne reçoit que des charges fixes (Logement, Abonnements…) n'est pas une enveloppe à surveiller
+  const cats = st.cats.filter((c) => c.kind !== 'epargne' && (c.spent || (c.target && !fixedOnly.has(c.id))));
+  const tot = L.sum(cats, (c) => L.num(c.target)), left = tot - st.expenses;
+  const over = cats.filter((c) => c.status === 'over');
+  const row = (c) => {
+    const col = STATUS[c.status][0], w = c.target ? Math.min(100, c.spent / c.target * 100) : 0;
+    return '<button type="button" class="envr" data-action="cat-sheet" data-v="' + esc(c.id) + '"><span class="emo" style="background:' + catColor(c) + '22">' + catEmoji(c) + '</span><b class="ellip">' + esc(c.name) + '</b>' +
+      '<span class="lft" style="color:' + col + '">' + (c.target ? (c.spent <= c.target ? 'reste ' + esc(money(c.target - c.spent)) : '⚠️ +' + esc(money(c.spent - c.target))) : esc(money(c.spent))) + '</span>' +
+      '<span class="bar2">' + (c.target ? '<i style="width:' + w.toFixed(1) + '%;background:' + col + '"></i>' : '') + '</span>' +
+      '<span class="muted small" style="grid-column:2/4">' + esc(money(c.spent)) + (c.target ? ' dépensés sur ' + esc(money(c.target)) : ' dépensés · sans plafond') + '</span></button>';
+  };
+  const envs = '<section class="card"><div class="row"><h2><span class="e">🎯</span>Mes enveloppes</h2><button class="btn small" data-action="quick">' + icon('plus') + ' Dépense</button></div>' +
+    (tot > 0 ? '<div class="bigsum"><span class="fx">Prévu <b>' + esc(money(tot)) + '</b></span><span class="fx">Dépensé <b>' + esc(money(st.expenses)) + '</b></span><span class="fx tot">' + (left >= 0 ? 'Il reste ' + esc(money(left)) : 'Dépassé de ' + esc(money(-left))) + '</span></div>' : '') +
+    (over.length ? '<div class="alert danger" role="alert">' + icon('alert') + '<span>Dépassé : ' + over.map((c) => esc(c.name) + ' (+' + esc(money(c.spent - c.target)) + ')').join(', ') + '</span></div>' : '') +
+    '<button type="button" class="envr" data-action="bsub" data-v="virements"><span class="emo" style="background:#EEE6F7">📌</span><b>Charges fixes du mois</b><span class="lft">' + esc(money(fixedSt.expenses)) + '</span><span class="muted small" style="grid-column:2/4">Prêts, assurances, copropriété, abonnements… prélevés tout seuls, hors enveloppes</span></button>' +
+    (cats.length ? '<div class="envl">' + cats.sort((a, b) => (b.target ? b.spent / b.target : 0) - (a.target ? a.spent / a.target : 0)).map(row).join('') + '</div>'
+      : '<span class="muted">Aucune enveloppe pour l’instant. Créez-en une par poste (courses, essence, sorties…) avec son plafond du mois.</span>') +
+    '<div class="grid2"><button class="btn small ghost" data-action="budget-cats">✏️ Mes enveloppes &amp; plafonds</button><button class="btn small ghost" data-action="bsub" data-v="journal">🧾 Toutes les dépenses</button></div>' +
+    '<span class="muted small">Vous réglez vos plafonds une seule fois : chaque mois repart tout seul avec les mêmes.</span></section>';
+
+  // placements du mois (versements programmés)
+  const plans = [];
+  S.accounts.forEach((a) => (a.plans || []).forEach((pl) => { if (pl.active !== false && L.num(pl.amount) > 0) plans.push({ a, pl }); }));
+  const ptot = L.sum(plans, (x) => L.num(x.pl.amount));
+  const place = '<section class="card"><div class="row"><h2><span class="e">🌱</span>Mes placements du mois</h2><b>' + m(ptot) + '</b></div>' +
+    (plans.length ? plans.map(({ a, pl }) => {
+      const pos = pl.positionId ? (a.positions || []).find((p) => p.id === pl.positionId) : null;
+      const done = pl.last && pl.last >= key, future = pl.start && pl.start > key;
+      return '<button type="button" class="list-item" data-action="edit-plan-any" data-acc="' + esc(a.id) + '" data-id="' + esc(pl.id) + '"><span class="todo-ico" style="' + (done ? 'background:#D6F0E5;color:#1F6E54' : '') + '">' + (done ? '✅' : '🌱') + '</span><span class="grow"><b class="ellip">' + esc(pos ? pos.name : a.name) + '</b><span class="muted small ellip">' + esc(pos ? a.name + ' · ' : '') + (future ? 'à partir de ' + esc(monthLabel(pl.start)) : done ? 'versé ce mois-ci, ajouté tout seul' : 'le ' + esc(pl.day || 1) + ' du mois, ajouté tout seul') + '</span></span><b>' + m(L.num(pl.amount)) + '</b></button>';
+    }).join('') : '<span class="muted">Exemple : 50 € sur votre PEA en ETF MSCI World, 100 € sur le Livret A… Chaque mois, à la date choisie, le versement est ajouté tout seul au compte et au budget (en épargne).</span>') +
+    '<button class="btn small ghost" data-action="add-placement">' + icon('plus') + ' Ajouter un placement mensuel</button></section>';
+
+  // qui met combien, sur quel compte
+  const tr = L.transfersForMonth(S, key), pp = L.personTransfers(tr, S.people);
+  const banks = tr.banks.filter((b) => b.total > 0.5 || b.items.length);
+  const who = '<section class="card"><div class="row"><h2><span class="e">💸</span>Qui met combien ?</h2><button class="btn small ghost" data-action="bsub" data-v="virements">Détail</button></div>' +
+    (banks.length ? banks.map((b) => {
+      const outs = b.items.filter((i) => !i.income), ins = b.items.filter((i) => i.income);
+      const outT = L.sum(outs, (i) => i.amount), inT = -L.sum(ins, (i) => i.amount);
+      return '<div class="stack" style="gap:6px;padding-top:6px;border-top:1.5px solid var(--line)"><b style="font-size:15.5px">🏦 ' + esc(b.bank) + '</b>' +
+        '<div class="bigsum"><span class="fx">Prélèvements <b>' + esc(money(outT)) + '</b></span>' + (inT > 0 ? '<i>−</i><span class="fx">Loyers / rentrées <b>' + esc(money(inT)) + '</b></span>' : '') + '<i>=</i><span class="fx tot">' + (b.total > 0 ? esc(money(b.total)) + ' à mettre' : 'rien à mettre') + '</span></div></div>';
+    }).join('') : '<span class="muted">Collez votre note de charges (bouton « Saisie express » plus bas) : l’appli calcule toute seule combien chacun doit mettre sur chaque compte.</span>') +
+    (pp.length ? pp.map((x) => '<div class="who-card" style="border-color:' + esc(person(x.id).color) + '55"><div class="who-head"><span class="avatar" style="background:' + esc(person(x.id).color) + '">' + esc(person(x.id).name.slice(0, 1)) + '</span><b style="font-size:16px;flex:1">' + esc(person(x.id).name) + ' met</b><b class="mid amt">' + esc(money(x.total)) + '</b></div>' +
+      x.items.map((i) => '<button type="button" class="pay-row' + (i.paid ? ' ok' : '') + '" data-action="pay-toggle" data-bank="' + esc(i.bank) + '" data-pid="' + esc(x.id) + '" data-month="' + key + '" aria-pressed="' + i.paid + '"><span class="box" aria-hidden="true">' + icon('check') + '</span><span class="grow"><b class="lbl ellip">→ ' + esc(i.bank) + '</b><span class="muted small">' + (i.paid ? 'fait ✓' : 'touchez quand c’est fait') + '</span></span><b class="amt">' + esc(money(i.amount)) + '</b></button>').join('') + '</div>').join('') : '') +
+    (pp.length ? '<span class="muted small">' + (S.settings.ruleMode === 'fixe' ? 'Partage : ' + esc(ruleTxt(L.normRule(S.settings.transferRule, S.people))) : 'Partage selon le détail des charges') + ' · <button class="linkbtn" data-action="rule-form">changer</button></span>' : '') + '</section>';
+
+  const tools = '<section class="card"><h2><span class="e">🧰</span>Outils</h2>' +
+    '<button class="btn ghost full" data-action="express">📝 Saisie express : coller ma note de charges</button>' +
+    '<button class="btn ghost full" data-action="reset-month">🔄 Remettre ' + esc(monthLabel(key)) + ' à zéro</button></section>';
+  return envs + who + place + tools;
+}
+
+function resetMonth(key) {
+  confirmBox('Remettre ' + monthLabel(key) + ' à zéro ?', 'Les dépenses saisies ce mois-ci et les virements cochés seront effacés. Le mois repartira tout seul avec vos enveloppes, vos revenus et vos charges fixes. Vos comptes, biens et placements ne bougent pas.', 'Remettre à zéro', () => {
+    commit((st) => { delete st.budget.months[key]; if (st.adjust) delete st.adjust[key]; }, { render: false });
+    if (autoMonthOk(key)) prepareMonth(key, true); else render();
+    toast('🔄 ' + monthLabel(key) + ' remis à zéro');
+  });
+}
+
+function placementForm() {
+  const acc = S.accounts.filter((a) => a.type !== 'courant');
+  if (!acc.length) { toast('Ajoutez d’abord le compte (PEA, Livret A…) dans l’onglet Actifs'); return; }
+  openForm({
+    title: '🌱 Nouveau placement mensuel',
+    intro: 'Sur quel compte ? Ensuite vous choisissez le montant (et, pour un PEA, quel ETF acheter).',
+    fields: [{ name: 'acc', label: 'Compte', type: 'select', options: acc.map((a) => ({ v: a.id, l: a.name + (a.positions && a.positions.length ? ' (' + a.positions.length + ' ligne' + (a.positions.length > 1 ? 's' : '') + ')' : '') })), value: acc[0].id }],
+    submit: 'Continuer',
+    onSubmit(v) { const a = S.accounts.find((x) => x.id === v.acc); setTimeout(() => planForm(a), 0); }
+  });
+}
+
+/* ---------- 📝 saisie express : coller sa note telle quelle ---------- */
+function expressForm(text) {
+  openForm({
+    title: '📝 Saisie express',
+    intro: 'Collez ici votre note de charges, telle que vous l’écrivez sur votre téléphone. Exemple :<br><code>Sur crédit agricole<br>Appart 1 :<br>– 85€ : copropriété<br>– 70€ : taxe foncière<br>Maison :<br>– 55€ : assurance habitation</code><br>Les titres deviennent des dossiers (ou les charges d’un bien), chaque ligne « – montant : libellé » devient une charge mensuelle.',
+    noFocus: true,
+    fields: [{ type: 'raw', html: '<textarea id="express-text" class="ex-text" placeholder="Collez votre note ici…">' + esc(text || '') + '</textarea>' }],
+    submit: 'Lire ma note',
+    onSubmit() {
+      const t = ($('#express-text') || {}).value || '';
+      const r = L.parseNote(t);
+      if (!r.groups.length) return 'Je n’ai trouvé aucune ligne « – montant : libellé ». Vérifiez que chaque charge commence par un tiret.';
+      setTimeout(() => expressPreview(r, t), 0);
+    }
+  });
+}
+function knownBank(b) {
+  if (!b) return b;
+  const all = Array.from(knownBanks() || []);
+  return all.find((x) => L.normName(x) === L.normName(b)) || b;
+}
+function expressPreview(r, text) {
+  const hasLoans = S.properties.some((p) => L.propertyLoans(p).length);
+  const opts = (g) => {
+    const mp = L.matchProperty(g.name, S.properties), mf = S.folders.find((f) => L.normName(f.name) === L.normName(g.name));
+    const def = mp ? 'p:' + mp.id : mf ? 'f:' + mf.id : 'new';
+    return [['new', '📂 Nouveau dossier « ' + g.name + ' »']].concat(S.folders.map((f) => ['f:' + f.id, '📂 Dossier ' + f.name])).concat(S.properties.map((p) => ['p:' + p.id, '🏡 Charges du bien ' + p.name]))
+      .map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === def ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+  };
+  const isLoan = (it) => /pr[êe]t|cr[ée]dit immo|mensualit/i.test(it.label);
+  const rentals = S.properties.filter((p) => p.kind === 'locatif');
+  const html = '<div class="stack" style="gap:10px">' + r.groups.map((g, i) => '<div class="ex-g"><b>' + esc(g.name) + '</b><select id="exg_' + i + '" aria-label="Où ranger « ' + esc(g.name) + ' »">' + opts(g) + '</select>' +
+    g.items.map((it, j) => '<label class="ex-i"><input type="checkbox" id="exi_' + i + '_' + j + '"' + (isLoan(it) && hasLoans ? '' : ' checked') + '><span class="grow"><b>' + esc(it.label) + '</b><span class="muted small"> · 🏦 ' + esc(knownBank(it.bank) || 'compte à préciser') + (it.provider ? ' · ' + esc(it.provider) : '') + (isLoan(it) && hasLoans ? ' · déjà compté dans Immo (prêt)' : '') + '</span></span><b>' + esc(money(it.amount)) + '</b></label>').join('') + '</div>').join('') +
+    (r.rents.length ? '<div class="ex-g"><b>🏢 Loyers trouvés : ' + r.rents.map((x) => esc(money(x))).join(' + ') + '</b>' + (rentals.length ? '<label class="ex-i"><input type="checkbox" id="ex-rents" checked><span class="grow">Ils arrivent sur ' + esc(knownBank(r.bank) || 'le même compte') + ' : les déduire de ce qu’il faut y mettre (' + rentals.map((p) => esc(p.name) + (L.num(p.rent) ? ' ' + esc(money(L.num(p.rent) + L.num(p.rentCharges))) : ' : loyer à indiquer dans Immo')).join(', ') + ')</span></label>' : '<span class="muted small">Ajoutez vos appartements loués dans l’onglet Immo (avec leur loyer) : ils seront déduits tout seuls.</span>') + '</div>' : '') +
+    (r.halfSplit && adults().length === 2 ? '<label class="ex-i"><input type="checkbox" id="ex-half" checked><span class="grow"><b>Partager à 50 / 50</b> ce qu’il faut mettre sur le compte (comme dans votre note)</span></label>' : '') + '</div>';
+  openForm({
+    title: '📝 Vérifiez avant d’ajouter',
+    intro: 'Décochez ce que vous ne voulez pas, et choisissez où ranger chaque groupe. Rien n’est ajouté avant « Ajouter ».',
+    noFocus: true,
+    fields: [{ type: 'raw', html }],
+    submit: 'Ajouter',
+    onSubmit() {
+      const choice = r.groups.map((g, i) => ({ g, target: ($('#exg_' + i) || {}).value || 'new', keep: g.items.map((it, j) => !!($('#exi_' + i + '_' + j) || {}).checked) }));
+      const rents = !!($('#ex-rents') || {}).checked, half = !!($('#ex-half') || {}).checked;
+      let added = 0, skipped = 0;
+      commit((st) => {
+        choice.forEach(({ g, target, keep }) => {
+          const items = g.items.filter((_, j) => keep[j]);
+          if (!items.length) return;
+          let list, isProp = false;
+          if (target.indexOf('p:') === 0) { const p = st.properties.find((x) => x.id === target.slice(2)); if (!p) return; p.charges = p.charges || []; list = p.charges; isProp = true; }
+          else {
+            let f = target.indexOf('f:') === 0 ? st.folders.find((x) => x.id === target.slice(2)) : null;
+            if (!f) { f = { id: L.uid('dos'), name: g.name, items: [] }; st.folders.push(f); }
+            f.items = f.items || []; list = f.items;
+          }
+          items.forEach((it) => {
+            if (list.some((x) => L.normName(x.label) === L.normName(it.label) && Math.abs(L.num(x.amount) - it.amount) < 0.01)) { skipped++; return; }
+            const line = { id: L.uid(isProp ? 'ch' : 'it'), label: it.label, amount: it.amount, freq: 'mois', payer: 'commun', bank: knownBank(it.bank) || '' };
+            if (it.provider) line.provider = it.provider;
+            if (!isProp) line.cat = guessCat(g.name + ' ' + it.label);
+            list.push(line); added++;
+          });
+        });
+        if (rents && r.bank) st.properties.forEach((p) => { if (p.kind === 'locatif' && !String(p.rentBank || '').trim()) p.rentBank = knownBank(r.bank); });
+        if (half) { const ad = st.people.filter((p) => p.role !== 'Enfant'); if (ad.length === 2) { st.settings.ruleMode = 'fixe'; st.settings.transferRule = { [ad[0].id]: 50, [ad[1].id]: 50 }; } }
+        const mo = st.budget.months[U.month];
+        if (mo) { const x = L.addHouseholdCharges(st, U.month, (st.budget.categories[0] || {}).id); st.budget = x.budget; }
+      });
+      U.bsub = 'simple';
+      toast('✅ ' + added + ' charge(s) ajoutée(s)' + (skipped ? ' · ' + skipped + ' déjà présente(s)' : ''));
+    }
+  });
 }
 
 /* Le journal, à part : toutes les opérations du mois, filtrables */
@@ -3842,6 +4163,8 @@ function futurView() {
   const central = L.project({ initial: p.start, monthly: p.monthly, rate: p.rate, years: p.years, inflation: p.inflation });
   const low = L.project({ initial: p.start, monthly: p.monthly, rate: Math.max(0, p.rate - 2), years: p.years, inflation: p.inflation });
   const high = L.project({ initial: p.start, monthly: p.monthly, rate: p.rate + 2, years: p.years, inflation: p.inflation });
+  const without = L.project({ initial: 0, monthly: p.monthly, rate: p.rate, years: p.years, inflation: p.inflation });
+  const stopped = L.project({ initial: p.start, monthly: 0, rate: p.rate, years: p.years, inflation: p.inflation });
   const end = central[central.length - 1];
   const y0 = new Date().getFullYear();
   const step = Math.max(1, Math.round(p.years / 4));
@@ -3877,14 +4200,21 @@ function futurView() {
 
     '<section class="card wine"><h2>Projection' + (p.inflation ? ' en euros d’aujourd’hui' : '') + '</h2>' + axisChart([
       { values: central.map((r) => r.invested), color: '#E9DDF5', width: 2, dot: false },
-      { values: low.map(real), color: '#FFC3A6', dash: true, width: 2 },
-      { values: high.map(real), color: '#CDB8FF', dash: true, width: 2 },
+      { values: without.map(real), color: '#86E3C0', dash: true, width: 2.5 },
+      { values: stopped.map(real), color: '#FFD166', dash: true, width: 2.5 },
       { values: central.map(real), color: '#FF9CC2', area: 'rgba(255,156,194,.18)' }
-    ], xl, { aria: 'Projection du capital', zero: true, h: 240, dark: true }) +
-    '<div class="legend"><span><i class="dot" style="background:#FF9CC2"></i>Scénario central ' + pct(p.rate) + '</span><span><i class="dot" style="background:#CDB8FF"></i>Si ça rapporte +2 %</span><span><i class="dot" style="background:#FFC3A6"></i>Si ça rapporte −2 %</span><span><i class="dot" style="background:#E9DDF5"></i>Ce que vous versez</span></div>' +
+    ], xl, { aria: 'Projection du capital avec et sans vos placements actuels', zero: true, h: 240, dark: true }) +
+    '<div class="legend"><span><i class="dot" style="background:#FF9CC2"></i>Avec mes placements actuels + ' + esc(money(p.monthly)) + '/mois</span><span><i class="dot" style="background:#86E3C0"></i>Sans mes placements actuels</span><span><i class="dot" style="background:#FFD166"></i>Si j’arrête de verser</span><span><i class="dot" style="background:#E9DDF5"></i>Ce que vous versez</span></div>' +
     '<details><summary class="btn small ghost" style="display:inline-flex">Voir année par année</summary><div class="tbl-wrap"><table><thead><tr><th>Année</th><th>Versé</th><th>Intérêts</th><th>Capital</th>' + (p.inflation ? '<th>En € d’aujourd’hui</th>' : '') + '</tr></thead><tbody>' +
     central.slice(1).map((r) => '<tr><td>' + (y0 + r.year) + '</td><td>' + m(r.invested) + '</td><td>' + m(r.interest) + '</td><td>' + pv(r.value) + '</td>' + (p.inflation ? '<td>' + m(r.real) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div></details></section>' +
 
+    '<section class="card"><h2><span class="e">⚖️</span>Avec ou sans mes placements d’aujourd’hui</h2><p class="muted small" style="margin:0">Dans ' + p.years + ' ans' + (p.inflation ? ', en euros d’aujourd’hui' : '') + ', au même rendement de ' + pct(p.rate) + ' :</p>' +
+    '<div class="grid2 g3"><div class="tile t-rose"><span>💎 Avec mes placements actuels (' + esc(money(p.start)) + ') + ' + esc(money(p.monthly)) + '/mois</span><b>' + m(real(end)) + '</b></div>' +
+    '<div class="tile t-mint"><span>🌱 Sans mes placements actuels (je pars de 0, ' + esc(money(p.monthly)) + '/mois)</span><b>' + m(real(without[without.length - 1])) + '</b></div>' +
+    '<div class="tile t-gold"><span>⏸️ Mes placements actuels seuls (j’arrête de verser)</span><b>' + m(real(stopped[stopped.length - 1])) + '</b></div></div>' +
+    '<span class="small">Vos placements d’aujourd’hui vous apportent à eux seuls <b>' + m(real(end) - real(without[without.length - 1])) + '</b> de plus dans ' + p.years + ' ans.</span></section>' +
+    afterLoansCard() +
+    '<button class="btn ghost full" data-action="goto-simu">🧮 Simuler un prêt</button>' +
     kids.map(kidCard).join('') +
 
     '<div class="cols c3">' +
@@ -3899,6 +4229,46 @@ function futurView() {
     (goals.length ? goals.map(({ g, st }) => '<button type="button" class="list-item" style="flex-direction:column;align-items:stretch;gap:6px" data-action="edit-goal" data-id="' + esc(g.id) + '"><span class="row"><b>' + esc(g.name) + '</b><span class="badge ' + (st.done ? 'b-ok' : 'b-none') + '">' + (st.done ? 'Atteint' : pct(st.pct)) + '</span></span>' +
       '<span class="bar"><i style="width:' + st.pct.toFixed(1) + '%;background:#D94F86"></i></span><span class="row small muted"><span>' + m(st.current) + ' / ' + m(st.target) + '</span><span>' + (st.monthlyNeeded !== null && !st.done ? money(st.monthlyNeeded) + '/mois jusqu’en ' + esc(monthLabel(String(g.date).slice(0, 7))) : '') + '</span></span></button>').join('')
       : '<span class="muted">Voyage, apport immobilier, travaux, études des enfants… On calcule combien mettre de côté chaque mois.</span>') + '</section>';
+}
+
+/* Quand les prêts seront remboursés : ce qui restera chaque mois */
+function afterLoansCard() {
+  const r = L.afterLoans(S, nowKey());
+  const props = r.props.filter((p) => U.person === 'all' || visibleShare(p.owners) > 0);
+  if (!props.length) return '';
+  const sh = (p) => visibleShare(p.owners);
+  const rent = props.filter((p) => p.rental);
+  const evs = r.events.filter((e) => props.some((p) => p.name === e.prop));
+  const ms2 = (x) => (x >= 0 ? '+ ' : '− ') + money(Math.abs(x));
+  const nowT = L.sum(rent, (p) => p.now * sh(p)), afterT = L.sum(rent, (p) => p.after * sh(p));
+  return '<section class="card"><h2><span class="e">🏢</span>Quand mes prêts seront remboursés ' + tipI('Loyer encaissé moins les charges du bien (copropriété, taxe foncière, assurance…) que vous avez notées, une fois les mensualités terminées. Avant impôts sur les loyers, qui dépendent de votre régime fiscal.') + '</h2>' +
+    (rent.length ? '<div class="two-values"><div><span class="muted small">Ce que les locations rapportent aujourd’hui</span><div class="mid ' + (nowT >= 0 ? 'pos' : 'neg') + '">' + esc(ms2(nowT)) + ' /mois</div></div><div><span class="muted small">Quand tous leurs prêts seront finis</span><div class="mid pos">' + esc(ms2(afterT)) + ' /mois</div></div></div>' +
+      rent.map((p) => '<div class="stack" style="gap:2px;padding:8px 0;border-top:1.5px solid var(--line)"><div class="row"><b class="ellip">🏢 ' + esc(p.name) + '</b><b class="pos">' + esc(ms2(p.after * sh(p))) + ' /mois</b></div><span class="muted small">Aujourd’hui ' + esc(ms2(p.now * sh(p))) + ' /mois' + (p.lastEnd ? ' · dernier prêt fini en ' + esc(monthLabel(L.addMonths(p.lastEnd, -1))) : ' · pas de prêt') + '</span></div>').join('') : '') +
+    (evs.length ? '<b style="font-size:14px;margin-top:4px">📅 Le calendrier</b>' + evs.map((e) => { const pr = props.find((p) => p.name === e.prop); const v = e.monthly * (pr ? sh(pr) : 1); return '<div class="row small" style="padding:5px 0;border-top:1px solid var(--line)"><span><b>' + esc(monthLabel(L.addMonths(e.key, -1))) + '</b> · fin « ' + esc(e.loan) + ' » (' + esc(e.prop) + ')</span><b class="pos">+ ' + esc(money(v)) + '/mois</b></div>'; }).join('') +
+      '<span class="small">Une fois tous les prêts finis, vous aurez <b class="pos">' + esc(money(L.sum(evs, (e) => { const pr = props.find((p) => p.name === e.prop); return e.monthly * (pr ? sh(pr) : 1); }))) + '</b> de plus chaque mois qu’aujourd’hui (mensualités + assurances en moins).</span>' : '') + '</section>';
+}
+
+/* 🧮 Simulateur de prêt : on change un chiffre, tout se recalcule */
+function simuCard() {
+  const v = U.simu, n = Math.round(L.num(v.years) * 12), r = L.num(v.rate) / 100 / 12;
+  let amount = L.num(v.amount);
+  const maxPay = L.num(v.max);
+  if (maxPay > 0 && n > 0) { const net = Math.max(0, maxPay - L.num(v.ins)); amount = r > 0 ? net * (1 - Math.pow(1 + r, -n)) / r : net * n; }
+  const pay = L.loanPayment(amount, v.rate, v.years), ins = L.num(v.ins);
+  const interest = Math.max(0, pay * n - amount), insT = ins * n;
+  const income = L.sum(adults(), (p) => L.num(p.income));
+  const credits = L.sum(S.properties, (p) => L.loansStatus(L.propertyLoans(p), nowKey()).total) + L.sum(S.debts, (d) => L.loanStatus(d, nowKey()).total);
+  const ratio = income > 0 ? (credits + pay + ins) / income * 100 : null;
+  const f = (k, label, help) => '<div class="field"><label for="simu_' + k + '">' + label + '</label><input id="simu_' + k + '" inputmode="decimal" data-change="simu" data-k="' + k + '" value="' + esc(v[k] === '' || v[k] === null ? '' : v[k]) + '">' + (help ? '<span class="help">' + help + '</span>' : '') + '</div>';
+  const rows = [];
+  for (let y = 5; y < L.num(v.years); y += 5) rows.push([y, L.remainingAfter(amount, v.rate, v.years, y * 12)]);
+  return '<section class="card" id="simu"><h2><span class="e">🧮</span>Simulateur de prêt</h2><p class="muted small" style="margin:0">Changez un chiffre : tout se recalcule. Pour savoir combien vous pouvez emprunter, remplissez plutôt « la mensualité que je veux payer ».</p>' +
+    '<div class="grid2">' + f('amount', 'Montant emprunté (€)', maxPay > 0 ? 'Ignoré : calculé depuis la mensualité ci-dessous' : '') + f('rate', 'Taux (%)') + f('years', 'Durée (années)') + f('ins', 'Assurance (€/mois)') + '</div>' +
+    f('max', 'Ou : la mensualité que je veux payer (€/mois, assurance comprise)', 'Laissez vide pour partir du montant') +
+    '<div class="card dark" style="box-shadow:none"><span class="muted">' + (maxPay > 0 ? 'Vous pouvez emprunter' : 'Votre mensualité') + '</span><div class="big">' + m(maxPay > 0 ? amount : pay + ins) + '</div>' +
+    '<div class="grid2 g4"><div class="tile t-rose"><span>Mensualité (hors ass.)</span><b>' + m(pay) + '</b></div><div class="tile t-lilac"><span>Assurance</span><b>' + m(ins) + '/mois</b></div><div class="tile t-gold"><span>Coût des intérêts</span><b>' + m(interest) + '</b></div><div class="tile t-mint"><span>Coût total (intérêts + ass.)</span><b>' + m(interest + insT) + '</b></div></div>' +
+    (ratio !== null ? '<span class="small">Avec vos crédits actuels (' + esc(money(credits)) + '/mois), votre taux d’endettement serait de <b style="color:' + (ratio > 35 ? '#FFB3C1' : '#86E3C0') + '">' + pct(ratio) + '</b> ' + (ratio > 35 ? '⚠️ au-dessus des 35 % que regardent les banques' : '✓ sous les 35 % des banques') + '.</span>' : '<span class="small muted">Indiquez vos revenus (Réglages › Le foyer) pour voir votre taux d’endettement.</span>') + '</div>' +
+    (rows.length ? '<div class="pp">' + rows.map((x) => '<span>Après ' + x[0] + ' ans : reste ' + esc(money(x[1])) + '</span>').join('') + '</div>' : '') + '</section>';
 }
 
 /* ---------------- Réglages ---------------- */
@@ -4262,7 +4632,9 @@ function loanFields(ln) {
     { name: 'l_rate', label: 'Taux (%)', type: 'number', value: ln.rate, help: 'Taux nominal, sur l’offre de prêt (0 pour un PTZ).' },
     { name: 'l_years', label: 'Durée (années)', type: 'number', value: ln.years },
     { name: 'l_start', label: 'Première échéance', type: 'month', value: ln.start },
-    { name: 'l_insurance', label: 'Assurance emprunteur (€/mois)', type: 'number', value: ln.insurance },
+    { name: 'l_insurance', label: 'Assurance emprunteur (€/mois)', type: 'number', value: ln.insurance, help: 'Si elle change avec le temps, choisissez ci-dessous « mon tableau d’amortissement » : chaque palier a sa propre assurance.' },
+    { name: 'l_mode', label: 'Mes mensualités', type: 'select', value: ln.mode === 'paliers' ? 'paliers' : 'classique', options: [{ v: 'classique', l: 'Calculées par l’appli (mensualité fixe)' }, { v: 'paliers', l: 'Celles de mon tableau d’amortissement (Prêt Tout Habitat, prêt lissé…)' }], help: 'Votre banque prélève un autre montant que celui calculé ? Choisissez la 2e option et recopiez ce que vous payez.' },
+    { type: 'raw', html: paliersHtml(ln) },
     Object.assign(bankField(ln.bank, 'Banque / compte où la mensualité est prélevée'), { name: 'l_bank' }),
     { name: 'l_day', label: 'Jour du prélèvement', type: 'number', optional: true, value: ln.day },
     { name: 'l_payer', label: 'Qui paie la mensualité ?', type: 'select', options: payerOptions(), value: ln.payer || 'commun', help: '« Commun » = divisé selon les quotes-parts du bien.' },
@@ -4270,8 +4642,33 @@ function loanFields(ln) {
     { name: 'l_bankCrdDate', label: '… à la date de', type: 'month', value: ln.bankCrdDate }
   ];
 }
+/* Les paliers : « à partir de tel mois, je paie tant (+ tant d'assurance) » */
+function palierRow(x, i) {
+  return '<div class="pal-row" data-i="' + i + '"><label>À partir de<input type="month" class="pal-from" value="' + esc(x.from || '') + '"></label><label>Mensualité (€)<input class="pal-pay" inputmode="decimal" placeholder="470,63" value="' + esc(x.payment === undefined ? '' : x.payment) + '"></label><label>Assurance (€)<input class="pal-ins" inputmode="decimal" placeholder="0" value="' + esc(x.insurance === undefined ? '' : x.insurance) + '"></label><button type="button" class="ibtn sm" data-action="del-palier" aria-label="Retirer ce palier">' + icon('close') + '</button></div>';
+}
+function paliersHtml(ln) {
+  const steps = (ln.steps && ln.steps.length) ? ln.steps : [{ from: ln.start || nowKey(), payment: '', insurance: ln.insurance }];
+  return '<div id="paliers" class="paliers"' + (ln.mode === 'paliers' ? '' : ' hidden') + '><b>📋 Ce que je paie vraiment</b><span class="muted small">Recopiez votre tableau d’amortissement : une ligne par palier (quand la mensualité ou l’assurance change). Une seule ligne suffit si elle ne change pas encore.</span>' +
+    '<div id="pal-rows">' + steps.map(palierRow).join('') + '</div><button type="button" class="btn small ghost" data-action="add-palier">' + icon('plus') + ' Ajouter un palier</button><div id="pal-check" class="pal-check"></div></div>';
+}
+function readPaliers() {
+  return Array.from(document.querySelectorAll('#pal-rows .pal-row')).map((r) => ({ from: (r.querySelector('.pal-from').value || '').slice(0, 7), payment: L.num(r.querySelector('.pal-pay').value), insurance: L.num(r.querySelector('.pal-ins').value) }))
+    .filter((x) => x.from && x.payment > 0);
+}
+function palCheck() {
+  const box = $('#pal-check'), f = $('#modal-form');
+  if (!box || !f) return;
+  const g = (n) => (f.elements[n] ? f.elements[n].value : '');
+  const loan = { amount: L.num(g('l_amount')), rate: L.num(g('l_rate')), years: L.num(g('l_years')), start: g('l_start') || nowKey(), mode: 'paliers', steps: readPaliers(), bankCrd: L.num(g('l_bankCrd')), bankCrdDate: g('l_bankCrdDate') };
+  if (!(loan.amount > 0) || !loan.steps.length) { box.innerHTML = ''; return; }
+  const st = L.loanStatus(loan, nowKey()), calc = L.loanPayment(loan.amount, loan.rate, loan.years);
+  box.innerHTML = '<span>Restant dû aujourd’hui : <b>' + esc(money(st.crd)) + '</b></span>' + (calc > 0 ? '<span>Mensualité « classique » calculée : ' + esc(money(calc)) + ' · la vôtre : <b>' + esc(money(st.payment || loan.steps[0].payment)) + '</b></span>' : '') +
+    (st.neverEnds ? '<span class="neg">⚠️ À ce rythme le prêt ne se termine jamais : votre mensualité augmentera forcément plus tard. Ajoutez le palier suivant (date et montant sur votre tableau d’amortissement).</span>' : '<span>Dernière échéance : <b>' + esc(monthLabel(L.addMonths(st.endKey, -1))) + '</b></span>');
+}
 function readLoan(v) {
   const loan = { label: v.l_label || 'Prêt', amount: v.l_amount, rate: v.l_rate, years: v.l_years, start: v.l_start || nowKey(), insurance: v.l_insurance, bank: v.l_bank, day: v.l_day, payer: v.l_payer, bankCrd: v.l_bankCrd, bankCrdDate: v.l_bankCrdDate };
+  loan.mode = v.l_mode === 'paliers' ? 'paliers' : 'classique';
+  loan.steps = loan.mode === 'paliers' ? readPaliers() : [];
   Object.keys(v).filter((k) => k.indexOf('l_') === 0).forEach((k) => delete v[k]);
   return loan;
 }
@@ -4330,7 +4727,8 @@ function loanForm(prop, ln) {
     onSubmit(v) {
       const loan = readLoan(v);
       if (!(L.num(loan.amount) > 0)) return 'Indiquez le montant emprunté.';
-      if (!(L.num(loan.years) > 0)) return 'Indiquez la durée du prêt.';
+      if (loan.mode === 'paliers' && !loan.steps.length) return 'Indiquez au moins une mensualité (avec son mois de départ).';
+      if (loan.mode !== 'paliers' && !(L.num(loan.years) > 0)) return 'Indiquez la durée du prêt.';
       commit((st) => {
         const p = st.properties.find((x) => x.id === prop.id);
         p.loans = Array.isArray(p.loans) ? p.loans : [];
@@ -4340,7 +4738,7 @@ function loanForm(prop, ln) {
       toast(isNew ? 'Prêt ajouté' : 'Prêt mis à jour');
     },
     onDelete: isNew ? null : () => confirmBox('Supprimer ce prêt ?', '« ' + (ln.label || 'Prêt') + ' » sera retiré de ' + prop.name + '.', 'Supprimer', () => commit((st) => { const p = st.properties.find((x) => x.id === prop.id); p.loans = (p.loans || []).filter((x) => x.id !== ln.id); }))
-  });
+  });  setTimeout(palCheck, 0);
 }
 
 function estimateForm(p) {
@@ -4613,7 +5011,13 @@ function dupForm() {
 }
 
 /* Prépare un mois : revenus et plafonds du mois précédent, puis charges du foyer recalculées */
-function prepareMonth(key) {
+/* Le mois se prépare tout seul (comme le mois dernier) : pas besoin d'y penser */
+function autoMonthOk(key) {
+  if (L.monthsBetween(nowKey(), key) > 1) return false; // pas plus d'un mois d'avance
+  if (key === nowKey()) return true;
+  return Object.keys(S.budget.months).some((k) => k < key);
+}
+function prepareMonth(key, quiet) {
   let added = 0;
   commit((st) => {
     const prev = L.addMonths(key, -1);
@@ -4626,7 +5030,8 @@ function prepareMonth(key) {
   }, { render: false });
   runPlans(false);
   render();
-  toast('Mois préparé : revenus repris et ' + added + ' charge(s) du foyer ajoutée(s)');
+  if (!quiet) toast('Mois préparé : revenus repris et ' + added + ' charge(s) du foyer ajoutée(s)');
+  else toast('✨ ' + monthLabel(key) + ' est prêt : mêmes enveloppes que le mois dernier');
 }
 
 /* ---------- foyer ---------- */
@@ -5332,6 +5737,13 @@ const ACTIONS = {
   'bank-rule'(d) { bankRuleForm(d.bank); },
   'month-go'(d) { U.month = d.v; if (U.tab === 'accueil') { U.tab = 'budget'; U.bsub = 'virements'; } render(); window.scrollTo(0, 0); },
   classify(d) { const a = S.accounts.find((x) => x.id === d.acc); if (!a) return; const p = (a.positions || []).find((x) => x.id === d.id); U.tab = 'actifs'; U.accountId = a.id; render(); if (p) positionForm(a, p); },
+  'add-palier'() { const rows = $('#pal-rows'); if (!rows) return; const last = readPaliers().pop() || {}; rows.insertAdjacentHTML('beforeend', palierRow({ from: last.from ? L.addMonths(last.from, 12) : nowKey(), insurance: last.insurance }, rows.children.length)); palCheck(); },
+  'del-palier'(d, el) { const r = el.closest('.pal-row'); if (r && $('#pal-rows').children.length > 1) r.remove(); palCheck(); },
+  express() { expressForm(); },
+  'goto-simu'() { U.tab = 'immo'; U.propertyId = null; render(); const el = $('#simu'); if (el) el.scrollIntoView({ block: 'start' }); },
+  'reset-month'() { resetMonth(U.month); },
+  'add-placement'() { placementForm(); },
+  'edit-plan-any'(d) { const a = S.accounts.find((x) => x.id === d.acc); const pl = a && (a.plans || []).find((x) => x.id === d.id); if (a && pl) planForm(a, pl); },
   'tour-start'() { closeModal(); tourGo(0); },
   'wb-keep'() { commit((st) => { st.settings.v5Seen = true; }); U.tab = 'accueil'; render(); window.scrollTo(0, 0); },
   'wb-tour'() { commit((st) => { st.settings.v5Seen = true; }, { render: false }); tourGo(0); },
@@ -5410,6 +5822,8 @@ function onSubmit(ev) {
 function onChange(ev) {
   const el = ev.target;
   if (el.id === 'import-file' && el.files && el.files[0]) { importData(el.files[0]); el.value = ''; return; }
+  if (el.name === 'l_mode') { const b = $('#paliers'); if (b) b.hidden = el.value !== 'paliers'; palCheck(); return; }
+  if (el.closest && el.closest('#paliers')) { palCheck(); return; }
   const k = el.dataset && el.dataset.change;
   if (!k) return;
   if (k === 'fut') {
@@ -5418,6 +5832,7 @@ function onChange(ev) {
     else U.fut[el.dataset.k] = v === '' ? null : L.num(v);
     render(); const again = $('#fut_' + el.dataset.k); if (again) again.focus();
   }
+  if (k === 'simu') { const v = el.value.trim(); U.simu[el.dataset.k] = v === '' ? '' : L.num(v); render(); const again = $('#simu_' + el.dataset.k); if (again) again.focus(); return; }
   if (k === 'jsearch') { U.jsearch = el.value; render(); const again = $('#jsearch'); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } }
   if (k === 'todo-done') {
     const key = el.dataset.month || U.month;
@@ -5433,6 +5848,7 @@ let searchTimer = null;
 function onInput(ev) {
   if (ev.target.classList && ev.target.classList.contains('be-amt')) { beTotal(); return; }
   if (ev.target.name && ev.target.name.indexOf('apb_') === 0) { apbTotal(); return; }
+  if (ev.target.closest && (ev.target.closest('#paliers') || /^l_(amount|rate|years|start|bankCrd)/.test(ev.target.name || ''))) { palCheck(); return; }
   if (ev.target.id !== 'jsearch') return;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => onChange({ target: ev.target }), 350);
