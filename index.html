@@ -843,6 +843,21 @@ details.guide .linkbtn{margin-bottom:6px}
     return { props, events, rentNow: sum(props.filter((p) => p.rental), (p) => p.now), rentAfter: sum(props.filter((p) => p.rental), (p) => p.after) };
   }
 
+  /* Remise à zéro de la partie Budget : on garde comptes, biens, placements et personnes */
+  function resetBudget(state, o) {
+    const st = clone(state);
+    o = o || {};
+    st.budget = st.budget || { categories: [], months: {} };
+    if (o.envelopes) st.budget.categories = [{ id: 'div', name: 'Divers', target: 0, kind: 'depense' }, { id: 'epa', name: 'Épargne & placements', target: 0, kind: 'epargne' }];
+    if (o.journal) st.budget.months = {};
+    else if (o.envelopes) Object.keys(st.budget.months).forEach((k) => { st.budget.months[k].targets = {}; (st.budget.months[k].ops || []).forEach((op) => { if (!st.budget.categories.some((c) => c.id === op.cat)) op.cat = 'div'; }); });
+    if (o.transfers) { st.adjust = {}; st.transferLines = []; st.settings = Object.assign({}, st.settings, { bankRules: {} }); }
+    if (o.folders) st.folders = [];
+    if (o.manual) st.settings = Object.assign({}, st.settings, { transferMode: 'manuel', budgetAutoCharges: false });
+    else if (o.manual === false) st.settings = Object.assign({}, st.settings, { transferMode: 'auto', budgetAutoCharges: true });
+    return st;
+  }
+
   /* ---------- saisie express : lire une note du téléphone (« Appart 1 : - 405€ : prêt … ») ---------- */
   const BANKS = [[/cr[ée]dit\s*agricole|\bca\b/i, 'Crédit Agricole'], [/banque\s*postale?|la\s*poste/i, 'La Banque Postale'], [/boursorama|bourso/i, 'Boursorama'],
     [/soci[ée]t[ée]\s*g[ée]n[ée]rale|\bsg\b/i, 'Société Générale'], [/caisse\s*d.?[ée]pargne/i, 'Caisse d’Épargne'], [/\blcl\b/i, 'LCL'], [/\bbnp/i, 'BNP Paribas'],
@@ -1357,6 +1372,7 @@ details.guide .linkbtn{margin-bottom:6px}
       const g = { group: p.name, groupId: 'prop:' + p.id, source: 'immo', refId: p.id, owners: p.owners || {} };
       const loans = propertyLoans(p);
       loans.forEach((ln) => {
+        if (ln.noBudget) return; // décoché : n'apparaît ni dans les virements ni dans le budget
         const st = loanStatus(ln, nowKey);
         if (!(st.payment > 0)) return;
         const suf = ln.legacy ? '' : '-' + ln.id; // ids stables : les ajustements déjà faits restent valables
@@ -1364,13 +1380,13 @@ details.guide .linkbtn{margin-bottom:6px}
         push(Object.assign({}, g, { id: 'ln-' + p.id + suf, loanId: ln.id, label: 'Mensualité du crédit' + nm, amount: st.payment, freq: 'mois', bank: ln.bank || '', day: ln.day, payer: ln.payer || 'commun', cat: 'log', kind: 'credit' }));
         if (st.insurance > 0) push(Object.assign({}, g, { id: 'ins-' + p.id + suf, loanId: ln.id, label: 'Assurance emprunteur' + nm, amount: st.insurance, freq: 'mois', bank: ln.bank || '', day: ln.day, payer: ln.payer || 'commun', cat: 'log', kind: 'credit' }));
       });
-      (p.charges || []).forEach((c) => push(Object.assign({}, g, { id: 'ch-' + c.id, label: c.label, provider: c.provider, amount: num(c.amount), freq: c.freq || 'mois', bank: c.bank || '', day: c.day, dueMonth: c.dueMonth, payer: c.payer || 'commun', cat: c.cat || 'log', kind: 'charge' })));
+      (p.charges || []).filter((c) => !c.noBudget).forEach((c) => push(Object.assign({}, g, { id: 'ch-' + c.id, label: c.label, provider: c.provider, amount: num(c.amount), freq: c.freq || 'mois', bank: c.bank || '', day: c.day, dueMonth: c.dueMonth, payer: c.payer || 'commun', cat: c.cat || 'log', kind: 'charge' })));
     });
-    (state.debts || []).forEach((d) => {
+    (state.debts || []).filter((d) => !d.noBudget).forEach((d) => {
       const st = loanStatus(d, nowKey);
       if (st.total > 0) push({ id: 'dt-' + d.id, group: 'Autres crédits', groupId: 'debts', source: 'credit', refId: d.id, owners: d.owners || {}, label: d.name, amount: st.total, freq: 'mois', bank: d.bank || '', day: d.day, payer: d.payer || 'commun', cat: d.cat || 'tra', kind: 'credit' });
     });
-    (state.folders || []).forEach((f) => (f.items || []).forEach((it) => push({ id: it.id, group: f.name, groupId: 'folder:' + f.id, source: 'foyer', refId: f.id, owners: {}, label: it.label, provider: it.provider, amount: num(it.amount), freq: it.freq || 'mois', bank: it.bank || '', day: it.day, dueMonth: it.dueMonth, payer: it.payer || 'commun', cat: it.cat, note: it.note, kind: 'charge' })));
+    (state.folders || []).forEach((f) => (f.items || []).filter((it) => !it.noBudget).forEach((it) => push({ id: it.id, group: f.name, groupId: 'folder:' + f.id, source: 'foyer', refId: f.id, owners: {}, label: it.label, provider: it.provider, amount: num(it.amount), freq: it.freq || 'mois', bank: it.bank || '', day: it.day, dueMonth: it.dueMonth, payer: it.payer || 'commun', cat: it.cat, note: it.note, kind: 'charge' })));
     const groups = [];
     lines.forEach((l) => {
       let g = groups.find((x) => x.id === l.groupId);
@@ -1427,7 +1443,7 @@ details.guide .linkbtn{margin-bottom:6px}
       out.push({ id: 'tl-' + t.id, lineId: t.id, manual: true, income, label: t.label || (income ? 'Rentrée' : 'Virement'), group: income ? 'Rentrée notée à la main' : 'Ajouté à la main', amount: (income ? -1 : 1) * num(t.amount), bank: t.bank || '', day: t.day, payer: t.payer || 'commun', owners: {}, source: 'manuel' });
     });
     (state.properties || []).forEach((p) => {
-      if (p.kind !== 'locatif' || !String(p.rentBank || '').trim()) return;
+      if (p.kind !== 'locatif' || p.rentNoBudget || !String(p.rentBank || '').trim()) return;
       const cc = num(p.rent) + num(p.rentCharges);
       if (!(cc > 0)) return;
       out.push({ id: 'rent-' + p.id, refId: p.id, income: true, source: 'immo', label: 'Loyer reçu' + (num(p.rentCharges) ? ' (charges comprises)' : ''), group: p.name, amount: -cc, bank: p.rentBank, day: p.rentDay, payer: 'commun', owners: p.owners || {} });
@@ -1453,7 +1469,8 @@ details.guide .linkbtn{margin-bottom:6px}
       Object.keys(it.split).forEach((k) => { bk.byPerson[k] = (bk.byPerson[k] || 0) + it.split[k]; });
       if (num(it.day) > 0) bk.day = bk.day === null ? num(it.day) : Math.min(bk.day, num(it.day));
     };
-    hc.lines.forEach((l) => {
+    const manualMode = (state.settings || {}).transferMode === 'manuel';
+    (manualMode ? [] : hc.lines).forEach((l) => {
       if (!isDue(l, key)) { if ((l.freq || 'mois') !== 'mois' && !num(l.dueMonth)) unplanned.push(l); return; }
       const o = ov[l.id] || {};
       if (o.off) { removed.push({ id: l.id, label: l.label, group: l.group, amount: num(l.amount), bank: (l.bank || '').trim() || NO_BANK }); return; }
@@ -1462,7 +1479,7 @@ details.guide .linkbtn{margin-bottom:6px}
       addItem(bankOf(l.bank), { id: l.id, label: l.label, group: l.group, amount, planned, edited: Math.abs(amount - planned) > 0.004, day: l.day, freq: l.freq, source: l.source, refId: l.refId, split: splitAmount(amount, l.payer, l.owners, state.people, mode) });
     });
     /* Lignes ajoutées à la main pour plusieurs mois ou pour toujours, et loyers reçus (des « + » qui réduisent le virement) */
-    recurringTransferLines(state, key).forEach((l) => {
+    recurringTransferLines(state, key).filter((l) => !manualMode || l.manual).forEach((l) => {
       const o = ov[l.id] || {};
       if (o.off) { removed.push({ id: l.id, label: l.label, group: l.group, amount: l.amount, bank: (l.bank || '').trim() || NO_BANK, income: l.income }); return; }
       const planned = l.amount;
@@ -1789,7 +1806,7 @@ details.guide .linkbtn{margin-bottom:6px}
 
   /* Où en est le mois : charges prévues / déjà dans le budget */
   function chargesCoverage(state, key) {
-    const due = householdCharges(state, key).lines.filter((l) => isDue(l, key));
+    const due = (state.settings || {}).budgetAutoCharges === false ? [] : householdCharges(state, key).lines.filter((l) => isDue(l, key));
     const month = ((state.budget || {}).months || {})[key];
     const present = new Set(month ? month.ops.filter((o) => o.sourceId).map((o) => o.sourceId) : []);
     const missing = due.filter((l) => !present.has(l.id));
@@ -2128,7 +2145,7 @@ details.guide .linkbtn{margin-bottom:6px}
 
   const api = {
     ACCOUNT_TYPES, CLASSES, num, round2, sum, uid, addBuy,
-    propertyLoans, loansStatus, amortSplitByCalendarYear, loanSchedule, loanSteps, afterLoans, parseNote, matchProperty, bankName, normName, shareForPerson, catTarget, transferLineActive, recurringTransferLines,
+    propertyLoans, loansStatus, amortSplitByCalendarYear, loanSchedule, loanSteps, afterLoans, resetBudget, parseNote, matchProperty, bankName, normName, shareForPerson, catTarget, transferLineActive, recurringTransferLines,
     extractJson, pickYahooQuote, parseYahooChart, toEur, YAHOO_SECTORS, isinZone,
     monthKey, addMonths, monthsBetween, daysInMonth, toMonthly,
     shareOf, ownersTotal, loanPayment, remainingAfter, loanStatus, amortizationByYear,
@@ -2539,6 +2556,7 @@ const I = {
 const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>';
 
 /* ---------- sauvegarde : base du site (partagée) + copie locale ---------- */
+const APP_VERSION = '2026.12.06-2';
 const LS_KEY = 'bloom-patrimoine-v1'; /* ne pas changer : c’est là que sont vos données depuis la première version */
 const Store = {
   db: null, lastWritten: {}, timer: null, writing: false, again: false,
@@ -3064,6 +3082,7 @@ function topView() {
     '<div class="icons"><button type="button" class="ibtn" data-action="toggle-hide" aria-label="' + (S.settings.hide ? 'Afficher les montants' : 'Masquer les montants') + '">' + icon(S.settings.hide ? 'eyeoff' : 'eye') + '</button>' +
     '<button type="button" class="ibtn" data-action="tab" data-tab="reglages" aria-label="Réglages et sauvegarde">' + icon('menu') + '</button></div></div>' +
     '<div class="chips" role="group" aria-label="Voir le patrimoine de">' + chips + '</div>' +
+    (U.updateReady ? '<div class="demo-band" role="status"><span>✨ <b>Nouvelle version disponible</b> · vos données restent</span><button type="button" class="btn small" data-action="check-update">Mettre à jour</button></div>' : '') +
     (U.demo ? '<div class="demo-band" role="status"><span>🎭 <b>Mode exemple</b> · rien n’est enregistré' + (U.hadData ? ', vos vraies données sont intactes' : '') + '</span><button type="button" class="btn small" data-action="demo-quit">Quitter l’exemple</button></div>' : '') + '</header>';
 }
 
@@ -3525,7 +3544,20 @@ function propertyDetail() {
       : '<span class="muted">Notez chaque chantier avec sa pièce : « Salle de bain refaite », « Peinture salon », « Toiture à prévoir »… Les travaux réalisés comptent dans le prix de revient, ceux à prévoir sont signalés dans l’Analyse.</span>') + '</section>' +
     '<section class="card"><div class="row"><h2>Charges</h2><button class="btn small ghost" data-action="add-charge">' + icon('plus') + ' Charge</button></div>' +
     (s.charges.length ? s.charges.map((c) => '<button type="button" class="list-item" data-action="edit-charge" data-id="' + esc(c.id) + '"><span class="grow"><b>' + esc(c.label) + (c.provider ? ' <span class="op-meta">' + esc(c.provider) + '</span>' : '') + '</b><span class="muted small">' + m(L.num(c.amount)) + ' / ' + esc(c.freq || 'mois') + (c.bank ? ' · ' + esc(c.bank) : '') + (c.dueMonth && c.freq !== 'mois' ? ' · en ' + esc(MONTHS[L.num(c.dueMonth) - 1]) : '') + '</span></span><span class="end"><b>' + m(c.monthly) + '/mois</b></span></button>').join('') : '<span class="muted">Copropriété, taxe foncière, assurance (MAIF, GMF…), EDF, entretien…</span>') + '</section>' +
+    inBudgetCard(p) +
     (p.note ? '<section class="card flat"><h3>Notes</h3><p class="muted" style="white-space:pre-line;margin:0">' + esc(p.note) + '</p></section>' : '');
+}
+/* Ce que ce bien envoie dans « Qui met combien » et dans le budget : une case par ligne */
+function inBudgetCard(p) {
+  const rows = [];
+  L.propertyLoans(p).forEach((ln) => rows.push({ kind: 'loan', id: ln.id, on: !ln.noBudget, label: '🏦 Mensualité · ' + (ln.label || 'Prêt'), amt: L.loanStatus(ln, nowKey()).total }));
+  (p.charges || []).forEach((c) => rows.push({ kind: 'charge', id: c.id, on: !c.noBudget, label: '📌 ' + c.label, amt: L.toMonthly ? L.toMonthly(c.amount, c.freq) : L.num(c.amount) }));
+  if (p.kind === 'locatif' && (L.num(p.rent) || L.num(p.rentCharges))) rows.push({ kind: 'rent', id: p.id, on: !p.rentNoBudget, label: '🏢 Loyer reçu' + (p.rentBank ? ' sur ' + p.rentBank : ' (compte non précisé)'), amt: -(L.num(p.rent) + L.num(p.rentCharges)) });
+  if (!rows.length) return '';
+  const manual = S.settings.transferMode === 'manuel';
+  return '<section class="card"><h2><span class="e">✅</span>Dans « Qui met combien » et le budget</h2>' +
+    (manual ? '<div class="alert info">' + icon('info') + '<span>Vos virements sont en mode « je les note moi-même » : ces cases ne changent rien aux virements tant que vous restez dans ce mode.</span></div>' : '<p class="muted small" style="margin:0">Cochez ce qui doit compter dans ce qu’il faut mettre sur chaque compte. Décoché, ça reste dans les calculs du bien (cash-flow, rentabilité).</p>') +
+    rows.map((r) => '<button type="button" class="pay-row' + (r.on ? ' ok' : '') + '" style="' + (r.on ? '' : 'opacity:.75') + '" data-action="toggle-inbudget" data-kind="' + r.kind + '" data-id="' + esc(r.id) + '" aria-pressed="' + r.on + '"><span class="box" aria-hidden="true">' + icon('check') + '</span><span class="grow"><b class="ellip" style="text-decoration:none">' + esc(r.label) + '</b><span class="muted small">' + (r.on ? 'compté' : 'pas compté') + '</span></span><b>' + (r.amt < 0 ? '+ ' : '') + esc(money(Math.abs(r.amt))) + '/mois</b></button>').join('') + '</section>';
 }
 
 /* ---------------- Budget ---------------- */
@@ -3638,6 +3670,55 @@ function budgetView() {
     '<div class="legend"><span><i class="dot" style="background:#86E3C0"></i>Revenus</span><span><i class="dot" style="background:#FF9CC2"></i>Dépenses</span><span><i class="dot" style="background:#FFD166"></i>Mois dépensé &gt; gagné</span></div></section></div>' + tools;
 }
 
+/* Automatique ou à la main : c'est vous qui choisissez */
+function transferModeCard() {
+  const man = S.settings.transferMode === 'manuel';
+  return '<section class="card"><h2><span class="e">🎛️</span>Comment remplir les virements ?</h2>' +
+    seg('transfer-mode', [['auto', '🤖 Automatique'], ['manuel', '✍️ Je les note moi-même']], man ? 'manuel' : 'auto', 'Mode des virements') +
+    '<span class="muted small">' + (man ? 'Seules les lignes que vous écrivez comptent (« Mes lignes à la main » : pour toujours, pour quelques mois, ou juste ce mois-ci). Rien n’est ajouté tout seul, ni ici ni dans le budget.'
+      : 'Les prêts et charges de vos biens et dossiers sont additionnés tout seuls, compte par compte. Dans chaque bien (Immo), une case permet de dire si une ligne compte ou non.') + '</span></section>';
+}
+
+/* 🧹 Repartir de zéro dans le Budget */
+function resetBudgetForm() {
+  openForm({
+    title: '🧹 Réinitialiser le budget',
+    intro: 'Choisissez ce que vous voulez effacer. Vos comptes, vos biens, vos prêts, vos placements et les personnes du foyer ne bougent pas. Conseil : faites d’abord une sauvegarde (Réglages › Exporter).',
+    noFocus: true,
+    fields: [
+      { name: 'envelopes', label: '🎯 Mes enveloppes (catégories et plafonds) : je les recrée moi-même', type: 'check', value: true },
+      { name: 'journal', label: '🧾 Le journal : toutes les dépenses et revenus notés, tous les mois', type: 'check', value: true },
+      { name: 'transfers', label: '💸 Les virements : cases cochées, lignes à la main, règles par banque', type: 'check', value: true },
+      { name: 'folders', label: '📂 Mes dossiers de charges (Abonnement, Véhicule…)', type: 'check', value: false },
+      { name: 'mode', label: 'Ensuite', type: 'select', value: 'manuel', options: [{ v: 'manuel', l: '✍️ Je fais tout moi-même (rien d’automatique)' }, { v: 'auto', l: '🤖 L’appli calcule les virements depuis Immo et mes dossiers' }] },
+      { type: 'raw', html: '<button type="button" class="btn ghost full" data-action="export">💾 Faire d’abord une sauvegarde</button>' }
+    ],
+    submit: 'Effacer et repartir',
+    onSubmit(v) {
+      if (!v.envelopes && !v.journal && !v.transfers && !v.folders) return 'Cochez au moins une partie à effacer.';
+      const next = L.resetBudget(S, { envelopes: v.envelopes, journal: v.journal, transfers: v.transfers, folders: v.folders, manual: v.mode === 'manuel' });
+      commit((st) => { Object.keys(st).forEach((k) => delete st[k]); Object.assign(st, next); }, { render: false });
+      U.tab = 'budget'; U.bsub = 'simple'; U.month = nowKey(); U.journal = 'all';
+      render(); window.scrollTo(0, 0);
+      toast('🧹 C’est propre ! ' + (v.envelopes ? 'Créez vos enveloppes avec « Mes enveloppes & plafonds ».' : ''));
+    }
+  });
+}
+
+/* 🔄 Nouvelle version du site ? On compare avec celle en ligne (vos données restent sur le téléphone) */
+async function checkUpdate(manual) {
+  if (!/^https?:/.test(location.protocol) || !window.fetch) { if (manual) toast('Vérification impossible hors connexion'); return; }
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+    const t = await r.text();
+    const mm = t.match(/const APP_VERSION = '([^']+)'/);
+    if (mm && mm[1] !== APP_VERSION) {
+      if (manual) { location.replace(location.pathname + '?v=' + encodeURIComponent(mm[1])); return; }
+      U.updateReady = mm[1]; render();
+    } else if (manual) toast('✅ Vous avez déjà la dernière version (' + APP_VERSION + ')');
+  } catch (e) { if (manual) toast('Pas de connexion : réessayez plus tard'); }
+}
+
 /* ---------- ✨ L'essentiel : enveloppes, placements, qui met combien ---------- */
 function simpleBudget(key, month) {
   // les enveloppes = les dépenses de tous les jours ; les charges fixes (prêts, assurances…) sont comptées à part
@@ -3659,7 +3740,7 @@ function simpleBudget(key, month) {
   const envs = '<section class="card"><div class="row"><h2><span class="e">🎯</span>Mes enveloppes</h2><button class="btn small" data-action="quick">' + icon('plus') + ' Dépense</button></div>' +
     (tot > 0 ? '<div class="bigsum"><span class="fx">Prévu <b>' + esc(money(tot)) + '</b></span><span class="fx">Dépensé <b>' + esc(money(st.expenses)) + '</b></span><span class="fx tot">' + (left >= 0 ? 'Il reste ' + esc(money(left)) : 'Dépassé de ' + esc(money(-left))) + '</span></div>' : '') +
     (over.length ? '<div class="alert danger" role="alert">' + icon('alert') + '<span>Dépassé : ' + over.map((c) => esc(c.name) + ' (+' + esc(money(c.spent - c.target)) + ')').join(', ') + '</span></div>' : '') +
-    '<button type="button" class="envr" data-action="bsub" data-v="virements"><span class="emo" style="background:#EEE6F7">📌</span><b>Charges fixes du mois</b><span class="lft">' + esc(money(fixedSt.expenses)) + '</span><span class="muted small" style="grid-column:2/4">Prêts, assurances, copropriété, abonnements… prélevés tout seuls, hors enveloppes</span></button>' +
+    (fixedSt.expenses > 0.5 || S.settings.budgetAutoCharges !== false ? '<button type="button" class="envr" data-action="bsub" data-v="virements"><span class="emo" style="background:#EEE6F7">📌</span><b>Charges fixes du mois</b><span class="lft">' + esc(money(fixedSt.expenses)) + '</span><span class="muted small" style="grid-column:2/4">Prêts, assurances, copropriété, abonnements… prélevés tout seuls, hors enveloppes</span></button>' : '') +
     (cats.length ? '<div class="envl">' + cats.sort((a, b) => (b.target ? b.spent / b.target : 0) - (a.target ? a.spent / a.target : 0)).map(row).join('') + '</div>'
       : '<span class="muted">Aucune enveloppe pour l’instant. Créez-en une par poste (courses, essence, sorties…) avec son plafond du mois.</span>') +
     '<div class="grid2"><button class="btn small ghost" data-action="budget-cats">✏️ Mes enveloppes &amp; plafonds</button><button class="btn small ghost" data-action="bsub" data-v="journal">🧾 Toutes les dépenses</button></div>' +
@@ -3685,15 +3766,17 @@ function simpleBudget(key, month) {
       const outs = b.items.filter((i) => !i.income), ins = b.items.filter((i) => i.income);
       const outT = L.sum(outs, (i) => i.amount), inT = -L.sum(ins, (i) => i.amount);
       return '<div class="stack" style="gap:6px;padding-top:6px;border-top:1.5px solid var(--line)"><b style="font-size:15.5px">🏦 ' + esc(b.bank) + '</b>' +
-        '<div class="bigsum"><span class="fx">Prélèvements <b>' + esc(money(outT)) + '</b></span>' + (inT > 0 ? '<i>−</i><span class="fx">Loyers / rentrées <b>' + esc(money(inT)) + '</b></span>' : '') + '<i>=</i><span class="fx tot">' + (b.total > 0 ? esc(money(b.total)) + ' à mettre' : 'rien à mettre') + '</span></div></div>';
-    }).join('') : '<span class="muted">Collez votre note de charges (bouton « Saisie express » plus bas) : l’appli calcule toute seule combien chacun doit mettre sur chaque compte.</span>') +
+        '<div class="bigsum"><span class="fx">' + (S.settings.transferMode === 'manuel' ? 'Virements notés' : 'Prélèvements') + ' <b>' + esc(money(outT)) + '</b></span>' + (inT > 0 ? '<i>−</i><span class="fx">Loyers / rentrées <b>' + esc(money(inT)) + '</b></span>' : '') + '<i>=</i><span class="fx tot">' + (b.total > 0 ? esc(money(b.total)) + ' à mettre' : 'rien à mettre') + '</span></div></div>';
+    }).join('') : (S.settings.transferMode === 'manuel' ? '<span class="muted">Notez ce que vous mettez chaque mois sur chaque compte : une ligne par virement (ex. « Compte joint Crédit Agricole · 1 830 € · pour toujours »). Elle reviendra toute seule chaque mois.</span>' : '<span class="muted">Collez votre note de charges (bouton « Saisie express » plus bas) : l’appli calcule toute seule combien chacun doit mettre sur chaque compte.</span>')) +
+    (S.settings.transferMode === 'manuel' ? '<button class="btn small" data-action="add-extra" data-month="' + key + '">' + icon('plus') + ' Ajouter un virement</button>' : '') +
     (pp.length ? pp.map((x) => '<div class="who-card" style="border-color:' + esc(person(x.id).color) + '55"><div class="who-head"><span class="avatar" style="background:' + esc(person(x.id).color) + '">' + esc(person(x.id).name.slice(0, 1)) + '</span><b style="font-size:16px;flex:1">' + esc(person(x.id).name) + ' met</b><b class="mid amt">' + esc(money(x.total)) + '</b></div>' +
       x.items.map((i) => '<button type="button" class="pay-row' + (i.paid ? ' ok' : '') + '" data-action="pay-toggle" data-bank="' + esc(i.bank) + '" data-pid="' + esc(x.id) + '" data-month="' + key + '" aria-pressed="' + i.paid + '"><span class="box" aria-hidden="true">' + icon('check') + '</span><span class="grow"><b class="lbl ellip">→ ' + esc(i.bank) + '</b><span class="muted small">' + (i.paid ? 'fait ✓' : 'touchez quand c’est fait') + '</span></span><b class="amt">' + esc(money(i.amount)) + '</b></button>').join('') + '</div>').join('') : '') +
     (pp.length ? '<span class="muted small">' + (S.settings.ruleMode === 'fixe' ? 'Partage : ' + esc(ruleTxt(L.normRule(S.settings.transferRule, S.people))) : 'Partage selon le détail des charges') + ' · <button class="linkbtn" data-action="rule-form">changer</button></span>' : '') + '</section>';
 
   const tools = '<section class="card"><h2><span class="e">🧰</span>Outils</h2>' +
     '<button class="btn ghost full" data-action="express">📝 Saisie express : coller ma note de charges</button>' +
-    '<button class="btn ghost full" data-action="reset-month">🔄 Remettre ' + esc(monthLabel(key)) + ' à zéro</button></section>';
+    '<button class="btn ghost full" data-action="reset-month">🔄 Remettre ' + esc(monthLabel(key)) + ' à zéro</button>' +
+    '<button class="btn ghost full" data-action="reset-budget">🧹 Tout réinitialiser (enveloppes, journal, virements)</button></section>';
   return envs + who + place + tools;
 }
 
@@ -4004,7 +4087,8 @@ function virementsView(key) {
   const payers = Object.keys(hc.byPerson).filter((k) => hc.byPerson[k] > 0.004);
 
   return helpCard('virements', 'Comment marchent les virements ?', '<ol><li>Chaque prêt et chaque charge a un <b>compte de prélèvement</b> (« Prélevé sur… »). L’appli additionne tout, compte par compte.</li><li>Vous pouvez <b>ajouter une ligne à la main</b> : pour ce mois, pour plusieurs mois, ou pour toujours.</li><li>Notez aussi les <b>rentrées</b> : si le locataire verse 800 € sur le compte où sortent 1 600 € de charges, il ne reste que 800 € à virer.</li><li>Votre <b>règle de partage</b> (ex. 30 % / 70 %) dit qui vire combien. Chacun coche son virement une fois fait.</li></ol><div class="ex">Exemple : Compte joint → 1 600 € de prêt et charges − 800 € de loyer reçu = <b>800 € à virer</b>, soit 240 € pour l’une et 560 € pour l’autre en 30/70.</div>') +
-    transfersBlock(key) + manualLinesCard(key) +
+    transferModeCard() +
+    (S.settings.transferMode === 'manuel' ? manualLinesCard(key) + transfersBlock(key) : transfersBlock(key) + manualLinesCard(key)) +
 
     '<section class="card"><div class="row"><h2><span class="e">📌</span>Charges du foyer</h2><b class="mid" style="font-size:20px">' + m(hc.total) + '<span class="muted small"> /mois</span></b></div>' +
     '<div class="repart"><div class="repart-donut">' + donut(payers.map((id) => ({ key: id, label: person(id).name, value: hc.byPerson[id], color: person(id).color })), money(hc.total), 'par mois', 170, 'foyer-filter') + '</div>' +
@@ -4274,7 +4358,10 @@ function simuCard() {
 /* ---------------- Réglages ---------------- */
 function reglagesView() {
   const hidden = Object.keys(S.settings.helpHidden || {}).length;
-  return '<button class="back" data-action="tab" data-tab="accueil">' + icon('left') + ' Retour</button><h1><span class="e">⚙️</span>Réglages</h1>' + guideCard() +
+  return '<button class="back" data-action="tab" data-tab="accueil">' + icon('left') + ' Retour</button><h1><span class="e">⚙️</span>Réglages</h1>' +
+    '<section class="card"><h2><span class="e">🔄</span>Mises à jour</h2><span class="muted small">Version installée : ' + esc(APP_VERSION) + '. Vos données restent sur ce téléphone pendant la mise à jour.</span><button class="btn" data-action="check-update">🔄 Vérifier les mises à jour</button></section>' +
+    '<section class="card"><h2><span class="e">🧹</span>Repartir de zéro dans le budget</h2><span class="muted small">Effacez vos enveloppes, le journal et les virements pour tout refaire vous-même. Vos comptes et vos biens restent.</span><button class="btn ghost" data-action="reset-budget">🧹 Réinitialiser le budget</button></section>' +
+    guideCard() +
     '<section class="card"><h2><span class="e">💡</span>Aides pour débuter</h2><label class="check"><input type="checkbox" data-change="help-mode"' + (helpOn() ? ' checked' : '') + '> Afficher les aides « Comment remplir ? » dans chaque écran et chaque formulaire</label>' +
     (hidden ? '<button class="btn small ghost" style="align-self:flex-start" data-action="help-reset">Réafficher les ' + hidden + ' aide(s) masquée(s)</button>' : '') +
     '<span class="muted small">Les petites bulles <b>i</b> restent toujours là : touchez-les pour une explication rapide.</span></section>' +
@@ -4639,7 +4726,8 @@ function loanFields(ln) {
     { name: 'l_day', label: 'Jour du prélèvement', type: 'number', optional: true, value: ln.day },
     { name: 'l_payer', label: 'Qui paie la mensualité ?', type: 'select', options: payerOptions(), value: ln.payer || 'commun', help: '« Commun » = divisé selon les quotes-parts du bien.' },
     { name: 'l_bankCrd', label: 'Capital restant dû selon la banque (€, facultatif)', type: 'number', optional: true, value: ln.bankCrd, help: 'Lu sur votre tableau d’amortissement : lrtfinance repart de ce chiffre pour être exact au centime.' },
-    { name: 'l_bankCrdDate', label: '… à la date de', type: 'month', value: ln.bankCrdDate }
+    { name: 'l_bankCrdDate', label: '… à la date de', type: 'month', value: ln.bankCrdDate },
+    { name: 'l_inBudget', label: '✅ Compter cette mensualité dans les virements et le budget', type: 'check', value: ln.noBudget !== true, help: 'Décochez si vous préférez noter vous-même ce virement.' }
   ];
 }
 /* Les paliers : « à partir de tel mois, je paie tant (+ tant d'assurance) » */
@@ -4668,6 +4756,7 @@ function palCheck() {
 function readLoan(v) {
   const loan = { label: v.l_label || 'Prêt', amount: v.l_amount, rate: v.l_rate, years: v.l_years, start: v.l_start || nowKey(), insurance: v.l_insurance, bank: v.l_bank, day: v.l_day, payer: v.l_payer, bankCrd: v.l_bankCrd, bankCrdDate: v.l_bankCrdDate };
   loan.mode = v.l_mode === 'paliers' ? 'paliers' : 'classique';
+  loan.noBudget = v.l_inBudget === false;
   loan.steps = loan.mode === 'paliers' ? readPaliers() : [];
   Object.keys(v).filter((k) => k.indexOf('l_') === 0).forEach((k) => delete v[k]);
   return loan;
@@ -4696,11 +4785,13 @@ function propertyForm(p) {
       { name: 'rentCharges', label: 'Charges payées par le locataire (€/mois)', type: 'number', optional: true, value: p.rentCharges, help: 'Les provisions sur charges en plus du loyer. Loyer + charges = loyer charges comprises, utilisé pour le cash-flow et la rentabilité.' },
       { name: 'vacancyPct', label: 'Vacance locative estimée (%)', type: 'number', optional: true, value: p.vacancyPct, help: 'Ex. 4 % ≈ 2 semaines sans locataire par an.' },
       Object.assign(bankField(p.rentBank, 'Le loyer arrive sur quel compte ? (facultatif)'), { name: 'rentBank', help: 'Si oui, il est déduit tout seul du virement à faire vers ce compte.' }),
-      { name: 'rentDay', label: 'Jour d’arrivée du loyer', type: 'number', optional: true, value: p.rentDay }
+      { name: 'rentDay', label: 'Jour d’arrivée du loyer', type: 'number', optional: true, value: p.rentDay },
+      { name: 'rentInBudget', label: '✅ Déduire ce loyer de ce qu’il faut mettre sur le compte', type: 'check', value: p.rentNoBudget !== true }
     ].concat(isNew ? [{ type: 'section', label: 'Prêt principal (facultatif)', help: 'Vous pourrez ajouter d’autres prêts ensuite (PTZ, prêt employeur…).' }].concat(loanFields({}))
       : [{ type: 'raw', html: '<div class="alert info">' + icon('info') + '<span>' + (nLoans ? nLoans + ' prêt(s) sur ce bien.' : 'Pas de prêt.') + ' Les prêts se modifient dans la fiche du bien, carte « Vos prêts » (bouton « + Prêt »).</span></div>' }])
       .concat([{ name: 'note', label: 'Notes', type: 'textarea', value: p.note }]),
     onSubmit(v) {
+      if ('rentInBudget' in v) { v.rentNoBudget = !v.rentInBudget; delete v.rentInBudget; }
       if (!v.name) return 'Donnez un nom au bien.';
       const ap = readApport();
       v.apportBy = ap.by;
@@ -4790,9 +4881,11 @@ function chargeForm(prop, c) {
       { name: 'dueMonth', label: 'Mois d’échéance (si pas mensuel)', type: 'select', options: MONTH_OPTIONS, value: c.dueMonth || '', help: 'Ex. taxe foncière en octobre : elle apparaîtra dans les virements d’octobre.' },
       { name: 'payer', label: 'Qui paie ?', type: 'select', options: payerOptions(), value: c.payer || 'commun' },
       bankField(c.bank),
-      { name: 'day', label: 'Jour du prélèvement', type: 'number', optional: true, value: c.day }
+      { name: 'day', label: 'Jour du prélèvement', type: 'number', optional: true, value: c.day },
+      { name: 'inBudget', label: '✅ Compter dans les virements et le budget', type: 'check', value: c.noBudget !== true, help: 'Décochez pour qu’elle n’apparaisse ni dans « Qui met combien » ni dans le budget (elle reste dans les calculs du bien).' }
     ],
     onSubmit(v) {
+      if ('inBudget' in v) { v.noBudget = !v.inBudget; delete v.inBudget; }
       if (!v.label) return 'Nommez la charge.';
       commit((st) => {
         const p = st.properties.find((x) => x.id === prop.id);
@@ -4818,8 +4911,10 @@ function debtForm(d) {
       { name: 'insurance', label: 'Assurance (€/mois)', type: 'number', value: d.insurance },
       bankField(d.bank),
       { name: 'day', label: 'Jour du prélèvement', type: 'number', optional: true, value: d.day }
+      ,{ name: 'inBudget', label: '✅ Compter dans les virements et le budget', type: 'check', value: d.noBudget !== true, help: 'Décochez pour qu’elle n’apparaisse ni dans « Qui met combien » ni dans le budget (elle reste dans les calculs du bien).' }
     ],
     onSubmit(v) {
+      if ('inBudget' in v) { v.noBudget = !v.inBudget; delete v.inBudget; }
       if (!v.name) return 'Donnez un nom au crédit.';
       commit((st) => { if (isNew) st.debts.push(Object.assign({ id: L.uid('dette') }, v)); else Object.assign(st.debts.find((x) => x.id === d.id), v); });
     },
@@ -4973,6 +5068,7 @@ function catForm(c) {
     onSubmit(v) {
       if (!v.name) return 'Nommez la catégorie.';
       v.emoji = pickedEmoji();
+      if (isNew && v.emoji === '✨') v.emoji = catEmoji({ name: v.name });
       v.targetsBy = {};
       ad.forEach((p) => { const x = v['tb_' + p.id]; delete v['tb_' + p.id]; if (x !== '' && x !== undefined) v.targetsBy[p.id] = x; });
       delete v.moveTo;
@@ -5025,8 +5121,7 @@ function prepareMonth(key, quiet) {
       st.budget = L.duplicateMonth(st.budget, prev, key, 'fixed');
       st.budget.months[key].ops = st.budget.months[key].ops.filter((o) => !o.sourceId);
     } else ensureMonth(st, key);
-    const r = L.addHouseholdCharges(st, key, (st.budget.categories[0] || {}).id);
-    st.budget = r.budget; added = r.added;
+    if (st.settings.budgetAutoCharges !== false) { const r = L.addHouseholdCharges(st, key, (st.budget.categories[0] || {}).id); st.budget = r.budget; added = r.added; }
   }, { render: false });
   runPlans(false);
   render();
@@ -5071,8 +5166,10 @@ function itemForm(folder, it) {
       { name: 'day', label: 'Jour du prélèvement', type: 'number', optional: true, value: it.day },
       { name: 'cat', label: 'Poste du budget', type: 'select', options: catOptions(), value: it.cat },
       { name: 'note', label: 'Note', value: it.note, placeholder: 'Ex. contrat à renouveler en mars' }
+      ,{ name: 'inBudget', label: '✅ Compter dans les virements et le budget', type: 'check', value: it.noBudget !== true, help: 'Décochez pour qu’elle n’apparaisse ni dans « Qui met combien » ni dans le budget (elle reste dans les calculs du bien).' }
     ],
     onSubmit(v) {
+      if ('inBudget' in v) { v.noBudget = !v.inBudget; delete v.inBudget; }
       if (!v.label) return 'Nommez la charge.';
       commit((st) => { const fo = st.folders.find((x) => x.id === folder.id); if (isNew) fo.items.push(Object.assign({ id: L.uid('it') }, v)); else Object.assign(fo.items.find((x) => x.id === it.id), v); });
     },
@@ -5740,6 +5837,20 @@ const ACTIONS = {
   'add-palier'() { const rows = $('#pal-rows'); if (!rows) return; const last = readPaliers().pop() || {}; rows.insertAdjacentHTML('beforeend', palierRow({ from: last.from ? L.addMonths(last.from, 12) : nowKey(), insurance: last.insurance }, rows.children.length)); palCheck(); },
   'del-palier'(d, el) { const r = el.closest('.pal-row'); if (r && $('#pal-rows').children.length > 1) r.remove(); palCheck(); },
   express() { expressForm(); },
+  'toggle-inbudget'(d) {
+    commit((st) => {
+      const p = st.properties.find((x) => x.id === U.propertyId); if (!p) return;
+      if (d.kind === 'rent') p.rentNoBudget = !p.rentNoBudget;
+      if (d.kind === 'charge') { const c = (p.charges || []).find((x) => x.id === d.id); if (c) c.noBudget = !c.noBudget; }
+      if (d.kind === 'loan') { const ln = (p.loans || []).find((x) => x.id === d.id) || (p.loan && d.id === 'l0' ? p.loan : null); if (ln) ln.noBudget = !ln.noBudget; }
+      // le budget du mois suit : on retire les charges fixes décochées
+      const mo = st.budget.months[U.month];
+      if (mo) { const keep = new Set(L.householdCharges(st, U.month).lines.map((l) => l.id)); mo.ops = mo.ops.filter((o) => !o.sourceId || keep.has(o.sourceId) || !/^(ln-|ins-|ch-|dt-)/.test(o.sourceId)); }
+    });
+  },
+  'transfer-mode'(d) { commit((st) => { st.settings.transferMode = d.v; st.settings.budgetAutoCharges = d.v !== 'manuel'; }); toast(d.v === 'manuel' ? '✍️ Vous notez vous-même vos virements' : '🤖 Virements calculés automatiquement'); },
+  'reset-budget'() { resetBudgetForm(); },
+  'check-update'() { checkUpdate(true); },
   'goto-simu'() { U.tab = 'immo'; U.propertyId = null; render(); const el = $('#simu'); if (el) el.scrollIntoView({ block: 'start' }); },
   'reset-month'() { resetMonth(U.month); },
   'add-placement'() { placementForm(); },
@@ -5886,6 +5997,8 @@ async function boot() {
     render();
   }
   if (S.setupDone && !U.readOnly) { if (runPlans(true)) render(); }
+  setTimeout(() => checkUpdate(false), 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 window.__lrt = window.__bloom = { get state() { return S; }, U, L, demoState, emptyState };
